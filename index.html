@@ -37,7 +37,7 @@
 <p class="c"><b style="font-size:22px;color:#FFFF00">~*~ Welcome to my homepage!!! ~*~</b><br>
 Biomedical Engineering (Honors), UConn, class of 2027<br>Minors in Electrical Engineering and Mathematics<br>Research Assistant, <a href="https://refine.uconn.edu/">REFINE Lab</a></p>
 <nav aria-label="Main">
-<a href="#about">About</a> <a href="#research">Research</a> <a href="#projects">Projects</a> <a href="#radio">Radio</a> <a href="#contact">Contact</a> <a class="page" href="tools.html">Tools &raquo;</a>
+<a href="#about">About</a> <a href="#research">Research</a> <a href="#projects">Projects</a> <a href="#radio">Radio</a> <a href="#contact">Contact</a> <span class="pages"><a class="page" href="tools.html">Tools &raquo;</a> <a class="page bench" href="bench/index.html">3D Bench &raquo;</a></span>
 </nav>
 </div>
 </header>
@@ -125,7 +125,7 @@ Biomedical Engineering (Honors), UConn, class of 2027<br>Minors in Electrical En
 <section id="contact" class="panel" style="background:#000066;border-color:#6699FF">
 <h2 style="color:#66CCFF">Contact Me!</h2>
 <dl>
-<dt>Email:</dt> <dd><a href="mailto:michael.hamburger@uconn.edu">michael.hamburger@uconn.edu</a></dd>
+<dt>Email:</dt> <dd><a href="mailto:michael@michaelhamburger.dev">michael@michaelhamburger.dev</a></dd>
 <dt>Callsign:</dt> <dd><a href="https://www.qrz.com/db/W1OWO">W1OWO</a></dd>
 <dt>LinkedIn:</dt> <dd><a href="https://www.linkedin.com/in/michael-hamburger/">michael-hamburger</a></dd>
 <dt>GitHub:</dt> <dd><a href="https://github.com/michael-hamburger">michael-hamburger</a></dd>
@@ -153,7 +153,8 @@ Biomedical Engineering (Honors), UConn, class of 2027<br>Minors in Electrical En
    If the service can't be reached, the counter stays hidden. */
 {
   const counter = 'michael-hamburger-homepage/hits', host = location.hostname;
-  const live = location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$|claude/.test(host);
+  const live = location.protocol.startsWith('http') && !/^(localhost|127\.0\.0\.1)$|claude/.test(host)
+    && self === top; // and not when it is running on the 3D bench's computer
   fetch('https://abacus.jasoncameron.dev/' + (live ? 'hit/' : 'get/') + counter)
     .then(r => r.ok ? r.json() : !live && r.status === 404 ? { value: 0 } : Promise.reject(r.status))
     .then(d => {

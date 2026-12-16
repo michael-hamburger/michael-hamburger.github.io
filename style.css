@@ -35,6 +35,9 @@ th { background: #006666; color: #FFFF00; }
 th.grp { padding: 10px; background: #663399; color: #FFFFFF; text-align: center; font-size: 18px; }
 .when { width: 92px; color: #FFCC66; }
 nav a.page { margin-left: 14px; background: #66FFCC; border-color: #CCFFEE #229977 #229977 #CCFFEE; border-style: solid; }
+nav .pages { display: inline-block; margin: 0 8px; white-space: nowrap; } nav .pages a.page { margin: 3px 2px; }
+nav a.bench { background: #FFCC00; border-color: #FFF2A8 #A87400 #A87400 #FFF2A8; }
+nav a.bench:active { border-color: #A87400 #FFF2A8 #FFF2A8 #A87400; }
 nav a.page:active, nav a.page[aria-current] { border-color: #229977 #CCFFEE #CCFFEE #229977; }
 nav a.page[aria-current] { background: #FFFF99; }
 .go { display: inline-block; margin: 8px 0 4px; padding: 8px 14px; border: 4px outset #DDD; background: #C0C0C0; font-weight: bold; text-decoration: none; }

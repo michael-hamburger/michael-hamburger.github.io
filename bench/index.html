@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Bench - Michael Hamburger</title>
+<meta name="description" content="Michael Hamburger's electronics workbench in 3D: lasers, ham radio, biomedical hardware and the rest of his projects, late-90s console style.">
+<link rel="icon" href="../favicon.ico">
+  <script type="module" crossorigin src="./assets/bench.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/bench.css">
+</head>
+<body>
+<noscript><p style="padding:80px 20px">This page needs JavaScript. The <a style="color:#ffd84a" href="../index.html">plain version</a> has everything.</p></noscript>
+<h1 class="sr">Michael Hamburger's workbench</h1>
+<div id="stage" aria-hidden="true"></div>
+<div id="panels"></div>
+<button id="back" type="button" hidden>&laquo; Back to the bench</button>
+<div id="pager" class="fresh" hidden>
+  <button id="prev" type="button">&lsaquo; Prev</button>
+  <span id="count" role="status"></span>
+  <button id="next" type="button">Next &rsaquo;</button>
+</div>
+<a id="plain" href="../index.html">Plain version</a>
+<button id="sound" type="button">Sound: on</button>
+<div id="dock">
+  <p id="hint">Click something on the bench</p>
+  <p id="best">~ Best viewed on a computer ~</p>
+  <nav id="labels" aria-label="Things on the bench"></nav>
+</div>
+</body>
+</html>
