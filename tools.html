@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tools - Michael Hamburger</title>
+<meta name="claude:search" content="Tools page of an engineering student's personal site: free browser tools to launch, a viewer for X-ray microscope scans, a file converter and a microscope image measurer. Styled like a late 1990s free-hosting fan page with a starfield, rainbow WordArt and beveled buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Browser tools made by Michael Hamburger, including the TXM viewer for Zeiss Xradia reconstructions, a file converter and a microscope image measurer.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="page">
+
+<header id="top">
+<h1>
+<svg viewBox="0 0 700 330" role="img" aria-label="My Tools">
+<defs>
+<linearGradient id="wa" x2="1"><stop stop-color="#FF2020"/><stop offset=".2" stop-color="#FF9900"/><stop offset=".4" stop-color="#FFFF33"/><stop offset=".6" stop-color="#33FF33"/><stop offset=".8" stop-color="#33CCFF"/><stop offset="1" stop-color="#FF55FF"/></linearGradient>
+<linearGradient id="red" y2="1"><stop stop-color="#FF5544"/><stop offset="1" stop-color="#AA1100"/></linearGradient>
+<linearGradient id="steel" x2="1"><stop stop-color="#FFF"/><stop offset=".5" stop-color="#AAB"/><stop offset="1" stop-color="#667"/></linearGradient>
+<radialGradient id="neb"><stop stop-color="#7722CC" stop-opacity=".75"/><stop offset="1" stop-color="#220055" stop-opacity="0"/></radialGradient>
+<path id="arc" d="M110 128Q350 42 590 128"/>
+</defs>
+<ellipse cx="350" cy="200" rx="345" ry="130" fill="url(#neb)"/>
+<g transform="rotate(-16 285 215)"><path d="M276 165h18v90h-18z" fill="url(#steel)"/><path d="M262 130a26 26 0 0 0 10 44h26a26 26 0 0 0 10-44v24l-12 8h-22l-12-8z" fill="url(#steel)" stroke="#445" stroke-width="2"/></g>
+<g transform="rotate(14 415 215)"><path d="M411 132h8v62h-8z" fill="url(#steel)"/><path d="M402 188h26l5 10v60h-36v-60z" fill="#FFCC00" stroke="#885500" stroke-width="2"/><path d="M408 200v56M415 200v56M422 200v56" stroke="#AA7700" stroke-width="2"/></g>
+<path d="M305 222v-28q0-12 12-12h66q12 0 12 12v28" fill="none" stroke="#222" stroke-width="13"/><path d="M305 222v-28q0-12 12-12h66q12 0 12 12v28" fill="none" stroke="#999" stroke-width="7"/>
+<path d="M205 216h290l16 30H189z" fill="#FF7766" stroke="#550000" stroke-width="3"/><path d="M189 246h322v70H189z" fill="url(#red)" stroke="#550000" stroke-width="3"/><path d="M189 246h322v9H189z" fill="#FFF" opacity=".25"/>
+<path d="M240 238h34v30h-34zM426 238h34v30h-34z" fill="url(#steel)" stroke="#334" stroke-width="2"/>
+<g font-family="Impact, 'Arial Black', 'Arial Narrow', sans-serif" font-size="84" font-weight="bold" aria-hidden="true">
+<g fill="#550077"><text transform="translate(7 8)"><textPath href="#arc" textLength="480" lengthAdjust="spacingAndGlyphs">My Tools</textPath></text><text transform="translate(4 5)"><textPath href="#arc" textLength="480" lengthAdjust="spacingAndGlyphs">My Tools</textPath></text></g>
+<text fill="url(#wa)" stroke="#FFF" stroke-width="1.5"><textPath href="#arc" textLength="480" lengthAdjust="spacingAndGlyphs">My Tools</textPath></text>
+</g>
+</svg>
+</h1>
+<div class="hi">
+<p class="c"><b style="font-size:22px;color:#FFFF00">~*~ Free stuff I made!!! ~*~</b><br>
+These run right in your browser. Nothing to install.</p>
+<nav aria-label="Main">
+<a href="index.html#about">Home</a> <a href="index.html#research">Research</a> <a href="index.html#projects">Projects</a> <a href="index.html#radio">Radio</a> <a href="index.html#contact">Contact</a> <a class="page" href="tools.html" aria-current="page">Tools &raquo;</a>
+</nav>
+</div>
+</header>
+
+<main class="tools">
+
+<!-- TO ADD A TOOL: copy this whole section, from here to END OF TOOL, and change the picture, text and link. -->
+<section class="panel tool" id="txm-viewer">
+<h2>TXM Viewer <span class="blink">NEW!</span></h2>
+<div class="c">
+<svg class="pic" viewBox="0 0 340 200" aria-hidden="true">
+        <g fill="none" stroke-width="2">
+          <path d="M70 60 L210 30 L290 70 L150 100 Z" fill="rgba(79,123,255,.2)" stroke="#4f7bff"/>
+          <path d="M110 20 L110 160 L250 130 L250 -10" transform="translate(0,30)" fill="rgba(47,208,111,.14)" stroke="#2fd06f"/>
+          <path d="M150 15 L150 155 L230 195 L230 55 Z" transform="translate(-10,-10)" fill="rgba(255,69,69,.14)" stroke="#ff4545"/>
+        </g>
+        <g fill="#eef6ff" opacity=".9"><circle cx="160" cy="80" r="5"/><circle cx="190" cy="74" r="4"/><circle cx="135" cy="92" r="3.5"/></g>
+      </svg>
+<a class="go" href="txm.html">Launch TXM viewer</a><br>
+<a href="txm-viewer.html" target="_blank" rel="noopener">Open by itself in a new tab</a>
+</div>
+<div>
+<p>Opens 3D reconstructions (<code>.txm</code> files) from Zeiss Xradia X-ray microscopes. I made it for the REFINE Lab, December 2026.</p>
+<ul>
+<li>Linked XY, XZ and YZ slices, plus a 3D view you can spin and cut into</li>
+<li>Contrast, colormaps, histogram equalization and slab averaging</li>
+<li>Measure distances and straighten a crooked sample</li>
+<li>Save images and slice-by-slice videos (MP4, WebM or GIF)</li>
+</ul>
+<p><b style="color:#FFCC00">No scan handy?</b> Click "Try a sample scan" once it opens. Your files stay on your computer and are never uploaded.</p>
+</div>
+</section>
+<!-- END OF TOOL -->
+
+<section class="panel tool" id="file-converter">
+<h2>File Converter <span class="blink">NEW!</span></h2>
+<div class="c">
+<svg class="pic" viewBox="0 0 340 200" aria-hidden="true">
+<g transform="rotate(-8 80 105)"><path d="M32 55h88l12 12v88H32z" fill="#3355DD" stroke="#001" stroke-width="3"/><path d="M50 56h60v32H50z" fill="#CCD"/><path d="M90 61h12v22H90z" fill="#112"/><path d="M44 102h76v52H44z" fill="#FFF"/><path d="M44 102h76v10H44z" fill="#FF3344"/><path d="M52 124h60M52 136h60" stroke="#88A" stroke-width="3"/></g>
+<path d="M146 90h32V70l36 34-36 34v-20h-32z" fill="#66EE33" stroke="#063" stroke-width="3" stroke-linejoin="round"/>
+<g transform="rotate(8 268 105)"><path d="M226 50h62l24 24v86h-86z" fill="#FFF" stroke="#001" stroke-width="3"/><path d="M288 50v24h24z" fill="#BBC" stroke="#001" stroke-width="3" stroke-linejoin="round"/><path d="M236 84h66v46h-66z" fill="#66CCFF"/><path d="M236 130l21-29 15 18 11-12 19 23z" fill="#22AA44"/><circle cx="290" cy="95" r="6" fill="#FFDD33"/><text x="269" y="151" text-anchor="middle" font-family="Verdana, sans-serif" font-size="15" font-weight="bold" fill="#CC0066">JPG!</text></g>
+</svg>
+<a class="go" href="file-converter.html">Launch file converter</a>
+</div>
+<div>
+<p>I know this already exists 1000 times online, but I know mine won't give me a virus.</p>
+<ul>
+<li>Images (even iPhone HEIC), PDFs, spreadsheets, Word, PowerPoint, audio and video</li>
+<li>Do a whole pile of files at once and save them as a zip</li>
+<li>Shrink images, or combine them into one PDF</li>
+<li>Pull all the pictures out of a Word or PowerPoint file</li>
+</ul>
+<p><b style="color:#FFCC00">No uploads!</b> Your files stay on your computer the whole time.</p>
+</div>
+</section>
+<!-- END OF TOOL -->
+
+<section class="panel tool" id="measure">
+<h2>Microscope Image Measurer <span class="blink">NEW!</span></h2>
+<div class="c">
+<svg class="pic" viewBox="0 0 340 200" aria-hidden="true">
+<defs><radialGradient id="hl" cx=".4" cy=".35"><stop stop-color="#000"/><stop offset=".8" stop-color="#222"/><stop offset="1" stop-color="#EEE"/></radialGradient></defs>
+<g transform="rotate(-4 160 100)"><path d="M62 26h196v146H62z" fill="#888" stroke="#FFF" stroke-width="4"/><circle cx="112" cy="76" r="28" fill="url(#hl)"/><circle cx="194" cy="86" r="36" fill="url(#hl)"/><path d="M62 146h196v26H62z" fill="#000"/><path d="M76 161h52" stroke="#FFF" stroke-width="5"/><path d="M158 86h72M158 76v20M230 76v20" stroke="#FFFF00" stroke-width="5"/></g>
+<g transform="rotate(-24 238 142)"><path d="M160 128h156v30H160z" fill="#FFCC33" stroke="#663300" stroke-width="3"/><path d="M172 128v14M186 128v9M200 128v14M214 128v9M228 128v14M242 128v9M256 128v14M270 128v9M284 128v14M298 128v9" stroke="#663300" stroke-width="3"/></g>
+</svg>
+<a class="go" href="measure.html">Launch image measurer</a>
+</div>
+<div>
+<p>Open an SEM, confocal or optical microscope image and find out how big things are.</p>
+<ul>
+<li>Click the scale bar and it finds the ends for you</li>
+<li>Measure distances, angles, circles, boxes and areas</li>
+<li>Reads the pixel size out of many SEM TIFFs</li>
+<li>Save a labeled picture, or a table for Excel</li>
+</ul>
+<p><b style="color:#FFCC00">No image handy?</b> Click "Try it with a sample image". Your images are never uploaded.</p>
+</div>
+</section>
+<!-- END OF TOOL -->
+
+<section class="panel soon">
+<p style="margin:0"><b style="color:#FFFF66">More tools coming soon!</b></p>
+</section>
+</main>
+
+<div class="bar"></div>
+
+<footer style="display:block">
+<p>Last updated: <code><time datetime="2026-12-15">2026-12-15</time></code><br><a href="index.html">Back to my homepage</a></p>
+</footer>
+
+</div>
+</body>
+</html>
