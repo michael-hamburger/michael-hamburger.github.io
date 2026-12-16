@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Image Measurer - Michael Hamburger</title>
+<link rel="icon" href="favicon.ico">
+<meta name="claude:search" content="Measures things in microscope images, on an engineering student's personal site. Open an SEM, confocal or optical image, click its scale bar, then draw distances, angles, circles, boxes and areas, and save a labeled copy or a CSV. Nothing is uploaded. Styled like a late 1990s fan page with a starfield, rainbow WordArt and beveled buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free microscope image measuring tool by Michael Hamburger. Set the scale from the scale bar, measure distances, angles, diameters and areas, and save the results. Nothing is uploaded.">
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden] { display: none !important; }
+main * { min-width: 0; }
+button, select, input { font: inherit; font-size: 16px; }
+button, #pick { display: inline-block; min-height: 44px; padding: 6px 12px; border: 4px outset #DDD; background: #C0C0C0; color: #000099; font-weight: bold; cursor: pointer; }
+button:hover, #pick:hover { color: #CC0000; } button:active, #pick:active { border-style: inset; }
+button[aria-pressed=true] { border-style: inset; background: #FFFF99; }
+button:disabled { color: #666; cursor: default; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible, #file:focus-visible ~ #pick { outline: 3px dashed #FFFF00; outline-offset: 2px; }
+select, input[type=number], input[type=text] { min-height: 44px; padding: 0 8px; border: 3px inset #CCC; background: #FFF; color: #000; color-scheme: light; }
+input { accent-color: #FF33CC; }
+#drop { display: block; position: relative; padding: 26px 16px; background: #330066; border: 6px ridge #FF99FF; text-align: center; cursor: pointer; }
+#drop h2 { color: #FFFF66; } #drop p { margin: 0 0 12px; }
+#file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+#oops { color: #FFCC00; text-align: center; font-weight: bold; } #oops:empty { display: none; }
+.over #drop, .over #work { border-color: #FFFF00; border-style: dashed; }
+#work { padding: 10px; background: #003333; border: 6px ridge #66CC99; }
+.row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+#tools { margin-bottom: 8px; } #tools i { flex: 1; }
+#say { margin: 0 0 8px; padding: 6px 10px; background: #000080; border: 3px inset #CCC; color: #FFFF00; min-height: 38px; }
+#cv { display: block; width: 100%; height: 62vh; min-height: 360px; border: 3px inset #CCC; background: #111; touch-action: none; }
+#side h3 { margin: 14px 0 6px; } #side h3:first-child { margin-top: 0; }
+#side label { display: flex; align-items: center; gap: 8px; min-height: 44px; } #side label input[type=range] { flex: 1; }
+#now { margin: 0 0 8px; color: #66FF66; font-weight: bold; }
+#len { width: 96px; } #ask { padding: 8px; margin-bottom: 8px; border: 2px dashed #FF99FF; }
+#list { margin: 0 0 8px; padding: 0; list-style: none; }
+#list li { display: grid; grid-template-columns: minmax(0, 1fr) 44px; gap: 2px 6px; align-items: center; margin: 0 0 6px; padding: 6px; border: 2px inset #669999; background: #001A1A; }
+#list li.sel { background: #224400; }
+#list input { width: 100%; } #list button { padding: 0; } #list span { grid-column: 1 / -1; overflow-wrap: anywhere; }
+#stats { font-size: 15px; color: #FFCC66; } #stats p { margin: 0 0 6px; }
+@media (min-width: 1000px) {
+  #body { display: grid; grid-template-columns: minmax(0, 1fr) 330px; gap: 12px; }
+  #cv { height: calc(100vh - 170px); min-height: 520px; }
+  #side { max-height: max(520px, calc(100vh - 170px)); overflow-y: auto; padding-right: 4px; }
+}
+</style>
+</head>
+<body>
+<div id="page">
+
+<header id="top">
+<h1>
+<svg viewBox="0 0 700 300" role="img" aria-label="Image Measurer">
+<defs>
+<linearGradient id="wa" x2="1"><stop stop-color="#FF2020"/><stop offset=".2" stop-color="#FF9900"/><stop offset=".4" stop-color="#FFFF33"/><stop offset=".6" stop-color="#33FF33"/><stop offset=".8" stop-color="#33CCFF"/><stop offset="1" stop-color="#FF55FF"/></linearGradient>
+<linearGradient id="sem" x2="1" y2="1"><stop stop-color="#AAA"/><stop offset="1" stop-color="#555"/></linearGradient>
+<radialGradient id="hole" cx=".4" cy=".35"><stop stop-color="#000"/><stop offset=".8" stop-color="#222"/><stop offset="1" stop-color="#EEE"/></radialGradient>
+<linearGradient id="wood" y2="1"><stop stop-color="#FFE066"/><stop offset="1" stop-color="#DD9900"/></linearGradient>
+<radialGradient id="neb"><stop stop-color="#7722CC" stop-opacity=".75"/><stop offset="1" stop-color="#220055" stop-opacity="0"/></radialGradient>
+<path id="arc" d="M60 126Q350 34 640 126"/>
+</defs>
+<ellipse cx="350" cy="190" rx="345" ry="115" fill="url(#neb)"/>
+<g transform="rotate(-4 330 205)"><path d="M230 130h220v150H230z" fill="url(#sem)" stroke="#FFF" stroke-width="5"/><circle cx="285" cy="185" r="32" fill="url(#hole)"/><circle cx="375" cy="198" r="38" fill="url(#hole)"/><path d="M230 252h220v28H230z" fill="#000"/><path d="M246 268h60" stroke="#FFF" stroke-width="5"/>
+<path d="M337 198h76M337 188v20M413 188v20" stroke="#FFFF00" stroke-width="5"/></g>
+<g transform="rotate(-24 470 235)"><path d="M385 222h190v34H385z" fill="url(#wood)" stroke="#663300" stroke-width="3"/><path d="M397 222v16M412 222v10M427 222v16M442 222v10M457 222v16M472 222v10M487 222v16M502 222v10M517 222v16M532 222v10M547 222v16M562 222v10" stroke="#663300" stroke-width="3"/></g>
+<g font-family="Impact, 'Arial Black', 'Arial Narrow', sans-serif" font-size="76" font-weight="bold" aria-hidden="true">
+<g fill="#550077"><text transform="translate(7 8)"><textPath href="#arc" textLength="590" lengthAdjust="spacingAndGlyphs">Image Measurer</textPath></text><text transform="translate(4 5)"><textPath href="#arc" textLength="590" lengthAdjust="spacingAndGlyphs">Image Measurer</textPath></text></g>
+<text fill="url(#wa)" stroke="#FFF" stroke-width="1.5"><textPath href="#arc" textLength="590" lengthAdjust="spacingAndGlyphs">Image Measurer</textPath></text>
+</g>
+</svg>
+</h1>
+<div class="hi">
+<p class="c"><b style="font-size:22px;color:#FFFF00">~*~ How big is that thing??? ~*~</b><br>
+Measure anything in an SEM, confocal or optical microscope image.<br>Your images stay on your computer and are never uploaded.</p>
+<nav aria-label="Main">
+<a href="index.html#about">Home</a> <a href="index.html#research">Research</a> <a href="index.html#projects">Projects</a> <a href="index.html#radio">Radio</a> <a href="index.html#contact">Contact</a> <a class="page" href="tools.html">Tools &raquo;</a>
+</nav>
+</div>
+</header>
+
+<main class="tools">
+<p id="oops" role="status"></p>
+<div id="start">
+<label id="drop" for="file">
+<h2>Drop a microscope image here</h2>
+<p>TIFF, PNG, JPG, BMP or WebP. You can also paste one with Ctrl+V.</p>
+<input id="file" type="file" accept="image/*,.tif,.tiff">
+<span id="pick">Choose an image</span>
+</label>
+<p class="c" style="margin-top:12px"><button id="try">Try it with a sample image</button></p>
+</div>
+
+<section id="work" hidden>
+<div id="tools" class="row" role="toolbar" aria-label="Tools">
+<button data-t="move" title="Move and edit (V)">Move</button><button data-t="scale" title="Set the scale (S)">Set scale</button><button data-t="dist" title="Distance (D)">Distance</button><button data-t="angle" title="Angle (A)">Angle</button><button data-t="circle" title="Circle (C)">Circle</button><button data-t="box" title="Box (B)">Box</button><button data-t="area" title="Area outline (O)">Area</button>
+<i></i>
+<button id="undo" title="Undo (Ctrl+Z)">Undo</button><button id="redo" title="Redo (Ctrl+Y)">Redo</button><button id="out" aria-label="Zoom out">&minus;</button><button id="in" aria-label="Zoom in">+</button><button id="fit" title="Fit the whole image (0)">Fit</button>
+</div>
+<p id="say" role="status"></p>
+<div id="body">
+<canvas id="cv" tabindex="0" aria-label="Image to measure"></canvas>
+<div id="side">
+<h3>Scale</h3>
+<p id="now"></p>
+<form id="ask" class="row" hidden><span>That line is</span> <input id="len" type="number" min="0" step="any" aria-label="Length of the scale bar"> <select id="lenu" aria-label="Unit"><option value="1">nm</option><option value="1000" selected>&micro;m</option><option value="1000000">mm</option></select> <button>Set</button></form>
+<label><input id="keep" type="checkbox"> Keep this scale for the next image</label>
+<h3>Measurements</h3>
+<ul id="list"></ul>
+<div id="stats"></div>
+<div class="row"><button id="copy">Copy table</button><button id="csv">Save CSV</button><button id="clear">Clear</button></div>
+<h3>Picture</h3>
+<label>Brightness <input id="br" type="range" min="-100" max="100" value="0"></label>
+<label>Contrast <input id="co" type="range" min="-100" max="100" value="0"></label>
+<label>Show sizes in <select id="unit"><option value="auto">Automatic</option><option value="1">nm</option><option value="1000">&micro;m</option><option value="1000000">mm</option></select></label>
+<label>Line color <select id="col"><option value="#FFFF00">Yellow</option><option value="#00FFFF">Cyan</option><option value="#66FF33">Green</option><option value="#FF66FF">Pink</option><option value="#FF3333">Red</option><option value="#FFFFFF">White</option></select></label>
+<label><input id="bar" type="checkbox"> Add a scale bar to the saved picture</label>
+<div class="row"><button id="png">Save picture</button><button id="other">Open another</button></div>
+</div>
+</div>
+</section>
+
+<section class="panel" style="margin-top:16px;background:#4D1A00;border-color:#FF9933">
+<h2 style="color:#FFCC33">How It Works</h2>
+<ul>
+<li><b>Set the scale first.</b> Click the image's scale bar and it finds the ends for you. If it misses, drag a line along the bar yourself. Then type how long the bar says it is.</li>
+<li><b>TIFFs from Zeiss and FEI/Thermo SEMs</b> usually have the pixel size saved inside. If it's there, the scale is set for you.</li>
+<li><b>Draw:</b> drag for a distance, circle or box. Click three points for an angle, with the corner second. Click around an area and finish on the first point.</li>
+<li><b>Fix it:</b> drag any end point with any tool. Hold Shift to keep lines straight. Delete removes the selected one.</li>
+<li><b>Look closer:</b> scroll or pinch to zoom. Use Move, or drag with the right mouse button, to slide the image.</li>
+<li>Sizes are only true in the plane of the image. Tilted samples look shorter than they are.</li>
+</ul>
+</section>
+</main>
+
+<div class="bar"></div>
+
+<footer style="display:block">
+<p>Last updated: <code><time datetime="2026-12-15">2026-12-15</time></code><br><a href="tools.html">Back to my tools</a></p>
+</footer>
+
+</div>
+<script>
+{
+const $ = id => document.getElementById(id), cv = $('cv'), g = cv.getContext('2d');
+const CDN = 'https://cdn.jsdelivr.net/npm/';
+const NEED = { dist: 2, scale: 2, circle: 2, box: 2, angle: 3, area: Infinity };
+const NAME = { dist: 'Distance', circle: 'Circle', box: 'Box', angle: 'Angle', area: 'Area' };
+const TIP = {
+  move: 'Drag the image to move it. Drag a measurement or its end points to change it.',
+  scale: 'Click the scale bar in the image, or drag a line along it.',
+  dist: 'Drag a line between two points.',
+  circle: 'Drag straight across the circle, edge to edge.',
+  box: 'Drag from one corner to the opposite corner.',
+  angle: 'Click three points: one end, the corner, then the other end.',
+  area: 'Click around the outline. Click the first point, or press Enter, to finish.'
+};
+/* nm = nanometres per image pixel, or null until the scale is set. Shape points are in image pixels. */
+const S = { img: null, shown: null, w: 0, h: 0, file: 'image', nm: null, from: '', bar: null, barNm: 0, shapes: [], tool: 'scale', draft: null, sel: null, k: 1, x: 0, y: 0, undo: [], redo: [], id: 0 };
+const hyp = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const say = t => { $('say').textContent = t; };
+
+/* ---------- numbers ---------- */
+const UN = { 1: 'nm', 1000: 'µm', 1000000: 'mm' };
+const sig = v => { const a = Math.abs(v); return a === 0 ? '0' : a >= 1000 ? Math.round(v).toLocaleString('en-US') : a < 0.001 ? v.toExponential(2) : String(+v.toPrecision(4)); };
+const unitFor = nm => $('unit').value !== 'auto' ? +$('unit').value : nm < 1000 ? 1 : nm < 1e6 ? 1000 : 1e6;
+const len = px => { if (!S.nm) return sig(px) + ' px'; const n = px * S.nm, u = unitFor(n); return sig(n / u) + ' ' + UN[u]; };
+const area = px => { if (!S.nm) return sig(px) + ' px²'; const n = px * S.nm * S.nm, u = unitFor(Math.sqrt(n)); return sig(n / u / u) + ' ' + UN[u] + '²'; };
+function calc(s) {
+  const p = s.pts;
+  if (s.type === 'dist') return { length: hyp(p[0], p[1]) };
+  if (s.type === 'circle') { const d = hyp(p[0], p[1]); return { diameter: d, area: Math.PI * d * d / 4 }; }
+  if (s.type === 'box') { const w = Math.abs(p[0][0] - p[1][0]), h = Math.abs(p[0][1] - p[1][1]); return { width: w, height: h, area: w * h }; }
+  if (s.type === 'angle') { const a = Math.atan2(p[0][1] - p[1][1], p[0][0] - p[1][0]), b = Math.atan2(p[2][1] - p[1][1], p[2][0] - p[1][0]); let d = Math.abs(a - b) * 180 / Math.PI; if (d > 180) d = 360 - d; return { angle: d }; }
+  let a = 0, l = 0;
+  for (let i = 0; i < p.length; i++) { const q = p[(i + 1) % p.length]; a += p[i][0] * q[1] - q[0] * p[i][1]; l += hyp(p[i], q); }
+  return { area: Math.abs(a / 2), perimeter: l };
+}
+function text(s, long) {
+  const c = calc(s);
+  if (s.type === 'dist') return len(c.length);
+  if (s.type === 'angle') return c.angle.toFixed(1) + '°';
+  if (s.type === 'circle') return 'Ø ' + len(c.diameter) + (long ? ', area ' + area(c.area) : '');
+  if (s.type === 'box') return len(c.width) + ' × ' + len(c.height) + (long ? ', area ' + area(c.area) : '');
+  return area(c.area) + (long ? ', around ' + len(c.perimeter) : '');
+}
+
+/* ---------- undo ---------- */
+const snap = () => JSON.stringify({ shapes: S.shapes, nm: S.nm, from: S.from, bar: S.bar, barNm: S.barNm });
+const mark = (was = snap()) => { S.undo.push(was); if (S.undo.length > 200) S.undo.shift(); S.redo = []; };
+function swap(a, b) { if (!a.length) return; b.push(snap()); Object.assign(S, JSON.parse(a.pop())); S.draft = null; S.sel = null; $('ask').hidden = true; update(); }
+
+/* ---------- drawing ---------- */
+let queued = 0;
+const redraw = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; paint(); }); };
+function shape(c, s, at, u, hot) {                           // at: image point -> canvas point; u: size of one screen pixel
+  const p = s.pts.map(at), pen = () => {
+    c.beginPath();
+    if (s.type === 'circle') { const m = [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]; c.arc(m[0], m[1], hyp(p[0], p[1]) / 2, 0, 7); c.moveTo(...p[0]); c.lineTo(...p[1]); }
+    else if (s.type === 'box') c.rect(p[0][0], p[0][1], p[1][0] - p[0][0], p[1][1] - p[0][1]);
+    else {
+      p.forEach((q, i) => i ? c.lineTo(...q) : c.moveTo(...q)); if (s.type === 'area' && !s.open) c.closePath();
+      if (s.type === 'dist' || s.type === 'scale') { const l = hyp(p[0], p[1]) || 1, nx = (p[0][1] - p[1][1]) / l * 7 * u, ny = (p[1][0] - p[0][0]) / l * 7 * u; for (const q of p) { c.moveTo(q[0] - nx, q[1] - ny); c.lineTo(q[0] + nx, q[1] + ny); } }
+      if (s.type === 'angle' && p.length === 3) { const a = Math.atan2(p[0][1] - p[1][1], p[0][0] - p[1][0]), b = Math.atan2(p[2][1] - p[1][1], p[2][0] - p[1][0]), r = Math.min(26 * u, hyp(p[0], p[1]) / 2, hyp(p[2], p[1]) / 2), d = Math.atan2(Math.sin(b - a), Math.cos(b - a)); c.moveTo(p[1][0] + r * Math.cos(a), p[1][1] + r * Math.sin(a)); c.arc(p[1][0], p[1][1], r, a, b, d < 0); }
+    }
+  };
+  c.lineJoin = c.lineCap = 'round';
+  pen(); c.strokeStyle = 'rgba(0,0,0,.7)'; c.lineWidth = 5 * u; c.stroke();
+  pen(); c.strokeStyle = s.type === 'scale' ? '#FF66FF' : $('col').value; c.lineWidth = 2.2 * u; c.stroke();
+  if (hot) for (const q of p) { c.beginPath(); c.arc(q[0], q[1], 5 * u, 0, 7); c.fillStyle = '#FFF'; c.fill(); c.strokeStyle = '#000'; c.lineWidth = 1.5 * u; c.stroke(); }
+  if (s.type === 'scale' || s.type === 'angle' && p.length < 3 || s.type === 'area' && p.length < 3) return;
+  const t = (s.name ? s.name + ': ' : '') + text(s); c.font = `bold ${15 * u}px Verdana, Geneva, sans-serif`;
+  const w = c.measureText(t).width + 10 * u, h = 22 * u; let x, y;
+  if (s.type === 'angle') { x = p[1][0] - w / 2; y = p[1][1] + 12 * u; }
+  else if (s.type === 'dist') { x = (p[0][0] + p[1][0]) / 2 - w / 2; y = (p[0][1] + p[1][1]) / 2; y += Math.abs(p[0][0] - p[1][0]) > Math.abs(p[0][1] - p[1][1]) ? 10 * u : -h / 2; if (Math.abs(p[0][0] - p[1][0]) <= Math.abs(p[0][1] - p[1][1])) x += w / 2 + 12 * u; }
+  else { const xs = p.map(q => q[0]), ys = p.map(q => q[1]); x = (Math.min(...xs) + Math.max(...xs)) / 2 - w / 2; y = s.type === 'circle' ? (p[0][1] + p[1][1]) / 2 + 10 * u : (Math.min(...ys) + Math.max(...ys)) / 2 - h / 2; }
+  c.fillStyle = 'rgba(0,0,0,.78)'; c.fillRect(x, y, w, h);
+  c.fillStyle = $('col').value; c.textBaseline = 'middle'; c.fillText(t, x + 5 * u, y + h / 2 + u);
+}
+function paint() {
+  if (!S.img) return;
+  const d = devicePixelRatio || 1, W = Math.round(cv.clientWidth * d), H = Math.round(cv.clientHeight * d);
+  if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+  g.setTransform(d, 0, 0, d, 0, 0); g.fillStyle = '#111'; g.fillRect(0, 0, W, H);
+  g.imageSmoothingEnabled = S.k < 2; g.imageSmoothingQuality = 'high';
+  g.drawImage(S.shown, S.x, S.y, S.w * S.k, S.h * S.k);
+  const at = p => [p[0] * S.k + S.x, p[1] * S.k + S.y];
+  if (S.bar && S.tool === 'scale' && !(S.draft && S.draft.type === 'scale')) shape(g, { type: 'scale', pts: S.bar }, at, 1, true);
+  for (const s of S.shapes) shape(g, s, at, 1, s.id === S.sel);
+  if (S.draft) shape(g, { ...S.draft, open: true }, at, 1, true);
+}
+function fit() { const w = cv.clientWidth, h = cv.clientHeight; S.k = Math.min(w / S.w, h / S.h) * .98; S.x = (w - S.w * S.k) / 2; S.y = (h - S.h * S.k) / 2; redraw(); }
+function zoom(f, x = cv.clientWidth / 2, y = cv.clientHeight / 2) { const k = clamp(S.k * f, .02, 60); f = k / S.k; S.x = x - (x - S.x) * f; S.y = y - (y - S.y) * f; S.k = k; redraw(); }
+function tone() {                                            // brightness and contrast, on a copy of the image
+  const b = +$('br').value, c = +$('co').value;
+  if (!b && !c) { S.shown = S.img; return redraw(); }
+  const f = c < 0 ? 1 + c / 100 : 1 + c / 25, lut = new Uint8ClampedArray(256); for (let i = 0; i < 256; i++) lut[i] = (i - 128) * f + 128 + b * 1.28;
+  const t = document.createElement('canvas'); t.width = S.w; t.height = S.h;
+  const x = t.getContext('2d'), d = S.img.getContext('2d').getImageData(0, 0, S.w, S.h), a = d.data;
+  for (let i = 0; i < a.length; i += 4) { a[i] = lut[a[i]]; a[i + 1] = lut[a[i + 1]]; a[i + 2] = lut[a[i + 2]]; }
+  x.putImageData(d, 0, 0); S.shown = t; redraw();
+}
+
+/* ---------- side panel ---------- */
+function update() {
+  $('now').textContent = S.nm ? `1 pixel = ${sig(S.nm / (S.nm < 1000 ? 1 : 1000))} ${S.nm < 1000 ? 'nm' : 'µm'}${S.from ? ' (' + S.from + ')' : ''}` : 'Not set yet. Sizes are in pixels.';
+  const ul = $('list'); ul.textContent = '';
+  if (!S.shapes.length) { const li = document.createElement('li'); li.style.display = 'block'; li.textContent = 'Nothing measured yet.'; ul.append(li); }
+  for (const s of S.shapes) {
+    const li = document.createElement('li'), n = document.createElement('input'), x = document.createElement('button'), v = document.createElement('span');
+    li.className = s.id === S.sel ? 'sel' : ''; n.type = 'text'; n.id = 'name' + s.id; n.value = s.name; n.maxLength = 40; n.setAttribute('aria-label', 'Name'); x.textContent = 'X'; x.setAttribute('aria-label', 'Delete ' + s.name); v.textContent = NAME[s.type] + ': ' + text(s, true);
+    n.onfocus = () => { S.sel = s.id; for (const e of ul.children) e.className = e === li ? 'sel' : ''; redraw(); };
+    let was; n.addEventListener('focus', () => { was = snap(); }); n.oninput = () => { s.name = n.value; redraw(); }; n.onchange = () => { mark(was); was = snap(); buttons(); };
+    x.onclick = () => remove(s.id); li.append(n, x, v); ul.append(li);
+  }
+  const st = $('stats'); st.textContent = '';
+  for (const [type, key, f] of [['dist', 'length', len], ['circle', 'diameter', len], ['angle', 'angle', a => a.toFixed(1) + '°'], ['area', 'area', area]]) {
+    const a = S.shapes.filter(s => s.type === type).map(s => calc(s)[key]); if (a.length < 2) continue;
+    const m = a.reduce((x, y) => x + y) / a.length, sd = Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / (a.length - 1)), p = document.createElement('p');
+    p.textContent = `${a.length} ${{ dist: 'distances', circle: 'circles', angle: 'angles', area: 'areas' }[type]}: average ${f(m)}, std. dev. ${f(sd)}, from ${f(Math.min(...a))} to ${f(Math.max(...a))}`; st.append(p);
+  }
+  buttons(); redraw();
+}
+function buttons() { $('undo').disabled = !S.undo.length; $('redo').disabled = !S.redo.length; $('copy').disabled = $('csv').disabled = $('clear').disabled = !S.shapes.length; }
+function setTool(t) { S.tool = t; S.draft = null; for (const b of document.querySelectorAll('[data-t]')) b.setAttribute('aria-pressed', b.dataset.t === t); cv.style.cursor = t === 'move' ? 'grab' : 'crosshair'; if (t !== 'scale') $('ask').hidden = true; say(t !== 'move' && t !== 'scale' && !S.nm ? TIP[t] + ' The scale is not set, so this will be in pixels.' : TIP[t]); redraw(); }
+function remove(id) { mark(); S.shapes = S.shapes.filter(s => s.id !== id); if (S.sel === id) S.sel = null; update(); }
+
+/* ---------- scale ---------- */
+/* Find a scale bar near a click. A real bar is one solid color, the same thickness all along, and stands out from what is above and below it.
+   Looks right at the click first, then a little further out, so clicking the bar's label works too. */
+function findBar(p) {
+  const cx = Math.floor(p[0]), cy = Math.floor(p[1]); if (cx < 0 || cy < 0 || cx >= S.w || cy >= S.h) return;
+  const far = Math.ceil(clamp(32 / S.k, 12, 120)), y0 = Math.max(0, cy - far - 60), y1 = Math.min(S.h, cy + far + 60);
+  const a = S.img.getContext('2d').getImageData(0, y0, S.w, y1 - y0).data, L = (x, y) => { const i = ((y - y0) * S.w + x) * 4; return (a[i] * 3 + a[i + 1] * 6 + a[i + 2]) / 10; };
+  const test = y => {
+    const c = L(cx, y), ok = (x, v) => Math.abs(L(x, v) - c) < 45; let l = cx, r = cx; while (l > 0 && ok(l - 1, y)) l--; while (r < S.w - 1 && ok(r + 1, y)) r++;
+    const run = r - l + 1; if (run < 20 || l === 0 || r === S.w - 1) return;
+    const up = [], dn = []; let out = 0;
+    for (let i = 0; i < 25; i++) {
+      const x = Math.round(l + run * (.06 + .88 * i / 24)); let u = y, d = y; while (u > y0 && ok(x, u - 1)) u--; while (d < y1 - 1 && ok(x, d + 1)) d++;
+      up.push(u); dn.push(d); if (u > y0 && d < y1 - 1) out++;
+    }
+    const mid = v => v.slice().sort((m, n) => m - n)[12], u = mid(up), d = mid(dn), t = d - u + 1;
+    if (t * 4 > run || out < 25) return;
+    if (up.filter((v, i) => Math.abs(v - u) <= 1 && Math.abs(dn[i] - d) <= 1).length < 24) return;
+    return { pts: [[l, (u + d + 1) / 2], [r + 1, (u + d + 1) / 2]], score: run / t };
+  };
+  for (const R of [0, Math.ceil(clamp(9 / S.k, 3, 40)), far]) {
+    let best; for (let y = Math.max(0, cy - R); y <= Math.min(S.h - 1, cy + R); y++) { const b = test(y); if (b && (!best || b.score > best.score)) best = b; }
+    if (best) return best.pts;
+  }
+}
+function gotBar(pts, found) { mark(); S.bar = pts; S.barNm = 0; $('ask').hidden = false; say((found ? 'Found the scale bar. ' : '') + 'Now type how long it is and press Set.'); $('len').focus({ preventScroll: innerWidth > 999 }); $('len').select(); update(); }
+$('ask').onsubmit = e => {
+  e.preventDefault(); const v = +$('len').value * +$('lenu').value; if (!(v > 0) || !S.bar) return say('Type a length bigger than zero.');
+  mark(); S.barNm = v; S.nm = v / hyp(...S.bar); S.from = 'from the scale bar'; $('ask').hidden = true; setTool('dist'); update(); say('Scale set. ' + TIP.dist);
+};
+
+/* ---------- mouse, touch and pen ---------- */
+const ptrs = new Map(); let act = null, pinch = null;
+const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left - cv.clientLeft, e.clientY - r.top - cv.clientTop]; };
+const toImg = q => [(q[0] - S.x) / S.k, (q[1] - S.y) / S.k], toScr = p => [p[0] * S.k + S.x, p[1] * S.k + S.y];
+const straight = (p, o) => { const d = hyp(p, o), a = Math.round(Math.atan2(p[1] - o[1], p[0] - o[0]) / (Math.PI / 4)) * Math.PI / 4; return [o[0] + d * Math.cos(a), o[1] + d * Math.sin(a)]; };
+const toSeg = (q, a, b) => { const l = hyp(a, b) ** 2 || 1, t = clamp(((q[0] - a[0]) * (b[0] - a[0]) + (q[1] - a[1]) * (b[1] - a[1])) / l, 0, 1); return hyp(q, [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])]); };
+function handle(q, r) {                                      // an end point under the pointer
+  let best, d = r; const look = (s, pts) => pts.forEach((p, i) => { const e = hyp(q, toScr(p)); if (e < d) { d = e; best = { s, pts, i }; } });
+  if (S.tool === 'scale' && S.bar) look(null, S.bar); for (const s of S.shapes) look(s, s.pts); return best;
+}
+function body(q, r) {
+  return [...S.shapes].reverse().find(s => { const p = s.pts.map(toScr);
+    if (s.type === 'circle') return Math.abs(hyp(q, [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2]) - hyp(p[0], p[1]) / 2) < r || toSeg(q, p[0], p[1]) < r;
+    const o = s.type === 'box' ? [p[0], [p[1][0], p[0][1]], p[1], [p[0][0], p[1][1]]] : p, n = s.type === 'box' || s.type === 'area' ? o.length : o.length - 1;
+    for (let i = 0; i < n; i++) if (toSeg(q, o[i], o[(i + 1) % o.length]) < r) return true; return false; });
+}
+function commit() {
+  const d = S.draft; S.draft = null; if (!d) return;
+  if (d.type === 'scale') { if (hyp(...d.pts) >= 3) gotBar(d.pts); return redraw(); }
+  if (d.type === 'box' ? Math.min(Math.abs(d.pts[0][0] - d.pts[1][0]), Math.abs(d.pts[0][1] - d.pts[1][1])) < .5 : hyp(d.pts[0], d.pts[1]) < .5) return redraw();
+  mark(); const s = { id: ++S.id, type: d.type, pts: d.pts, name: String(S.shapes.reduce((m, x) => Math.max(m, +x.name || 0), 0) + 1) }; S.shapes.push(s); S.sel = s.id; say(`${NAME[s.type]} ${s.name}: ${text(s, true)}`); update();
+}
+cv.addEventListener('pointerdown', e => {
+  cv.focus({ preventScroll: true }); cv.setPointerCapture(e.pointerId); const q = pos(e); ptrs.set(e.pointerId, q);
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: hyp(a, b), m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; if (S.draft && S.draft.fresh) S.draft = null; if (act && act.was) Object.assign(S, JSON.parse(act.was)); act = null; return redraw(); }
+  if (ptrs.size > 2) return;
+  if (e.button === 1 || e.button === 2) { act = { pan: q, x: S.x, y: S.y }; e.preventDefault(); return; }
+  const r = e.pointerType === 'touch' ? 22 : 10, p = toImg(q);
+  if (!S.draft) {
+    const h = handle(q, r); if (h) { act = { h, was: snap() }; if (h.s) { S.sel = h.s.id; } return update(); }
+    if (S.tool === 'move') { const s = body(q, r); if (s) { S.sel = s.id; act = { s, p, from: s.pts.map(a => a.slice()), was: snap() }; } else { S.sel = null; act = { pan: q, x: S.x, y: S.y }; cv.style.cursor = 'grabbing'; } return update(); }
+    S.draft = { type: S.tool, pts: [p, p.slice()], fresh: true, at: q };
+  } else { S.draft.fresh = false; S.draft.pts[S.draft.pts.length - 1] = p; }
+  act = { draw: true }; redraw();
+});
+cv.addEventListener('pointermove', e => {
+  const q = pos(e); if (ptrs.has(e.pointerId)) ptrs.set(e.pointerId, q);
+  if (pinch && ptrs.size >= 2) { const [a, b] = [...ptrs.values()], m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], d = hyp(a, b); S.x += m[0] - pinch.m[0]; S.y += m[1] - pinch.m[1]; zoom(d / (pinch.d || 1), m[0], m[1]); pinch = { d, m }; return; }
+  let p = toImg(q);
+  if (act && act.pan) { S.x = act.x + q[0] - act.pan[0]; S.y = act.y + q[1] - act.pan[1]; return redraw(); }
+  if (act && act.h) {
+    const { s, pts, i } = act.h, two = pts.length === 2 || s && s.type === 'angle'; if (e.shiftKey && two && !(s && s.type === 'box')) p = straight(p, pts[i ? i - 1 : 1]); pts[i] = p; act.moved = true;
+    if (!s) { if (S.barNm) S.nm = S.barNm / hyp(...S.bar); $('now').textContent = S.nm ? `1 pixel = ${sig(S.nm)} nm` : ''; } else say(`${NAME[s.type]} ${s.name}: ${text(s, true)}`); return redraw();
+  }
+  if (act && act.s) { act.s.pts = act.from.map(a => [a[0] + p[0] - act.p[0], a[1] + p[1] - act.p[1]]); act.moved = true; return redraw(); }
+  if (S.draft) {
+    const d = S.draft, n = d.pts.length; if (e.shiftKey) { if (d.type === 'box') { const o = d.pts[0], m = Math.max(Math.abs(p[0] - o[0]), Math.abs(p[1] - o[1])); p = [o[0] + m * Math.sign(p[0] - o[0] || 1), o[1] + m * Math.sign(p[1] - o[1] || 1)]; } else p = straight(p, d.pts[n - 2]); }
+    d.pts[n - 1] = p; if (d.type !== 'scale' && (d.type !== 'angle' || n > 2) && (d.type !== 'area' || n > 2)) say(NAME[d.type] + ': ' + text(d, true)); redraw();
+  } else if (!act) cv.style.cursor = handle(q, 10) ? 'pointer' : S.tool === 'move' ? 'grab' : 'crosshair';
+});
+const up = e => {
+  const q = ptrs.get(e.pointerId); ptrs.delete(e.pointerId); if (ptrs.size < 2) { if (pinch) { pinch = null; act = null; return; } }
+  const a = act; act = null; if (!a) return; if (S.tool === 'move') cv.style.cursor = 'grab';
+  if (a.h || a.s) { if (a.moved) mark(a.was); return update(); }
+  const d = S.draft; if (!a.draw || !d) return;
+  if (e.type === 'pointercancel') { S.draft = null; return redraw(); }
+  if (d.fresh && hyp(q, d.at) < (d.type === 'scale' ? 14 : 5)) { d.fresh = false; if (d.type === 'scale') { const b = findBar(d.pts[0]); if (b) { S.draft = null; gotBar(b, true); } else say('No bar found there. Click its other end, or drag along it.'); } return; }
+  d.fresh = false; const n = d.pts.length, last = toScr(d.pts[n - 1]);
+  if (d.type === 'area' && n > 3 && (hyp(last, toScr(d.pts[0])) < 12 || hyp(last, toScr(d.pts[n - 2])) < 5)) { d.pts.pop(); return commit(); }
+  if (n > 2 && hyp(last, toScr(d.pts[n - 2])) < 2) return;
+  if (n >= NEED[d.type]) commit(); else { d.pts.push(d.pts[n - 1].slice()); redraw(); }
+};
+cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+cv.addEventListener('contextmenu', e => e.preventDefault());
+cv.addEventListener('wheel', e => { e.preventDefault(); const q = pos(e); zoom(Math.exp(-(e.deltaMode === 1 ? e.deltaY * 33 : e.deltaY) * .0015), q[0], q[1]); }, { passive: false });
+addEventListener('keydown', e => {
+  if (!S.img || /^(INPUT|SELECT|TEXTAREA)$/.test(document.activeElement.tagName) && document.activeElement.type !== 'range' && document.activeElement.type !== 'checkbox') return;
+  const k = e.key.toLowerCase();
+  if (e.ctrlKey || e.metaKey) { if (k === 'z') { e.preventDefault(); e.shiftKey ? swap(S.redo, S.undo) : swap(S.undo, S.redo); } else if (k === 'y') { e.preventDefault(); swap(S.redo, S.undo); } return; }
+  const t = { v: 'move', s: 'scale', d: 'dist', a: 'angle', c: 'circle', b: 'box', o: 'area' }[k];
+  if (t) setTool(t); else if (k === 'escape') { S.draft = null; S.sel = null; update(); }
+  else if (k === 'enter' && S.draft && S.draft.type === 'area' && S.draft.pts.length > 3) { e.preventDefault(); S.draft.pts.pop(); commit(); }
+  else if ((k === 'delete' || k === 'backspace') && S.sel) { e.preventDefault(); remove(S.sel); } else if (k === '0') fit(); else if (k === '+' || k === '=') zoom(1.25); else if (k === '-') zoom(.8);
+});
+
+/* ---------- opening ---------- */
+const libs = {}, lib = p => libs[p] ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = CDN + p; s.onload = ok; s.onerror = () => { delete libs[p]; s.remove(); no(Error("Couldn't load the TIFF reader. Check your connection and try again.")); }; document.head.append(s); });
+/* Pixel size in nm, from the notes that SEM software leaves inside its TIFFs */
+function sizeInside(buf) {
+  const t = new TextDecoder('windows-1252').decode(buf.byteLength > 8e6 ? new Uint8Array([...new Uint8Array(buf, 0, 4e5), ...new Uint8Array(buf, buf.byteLength - 4e5)]) : buf);
+  let m = /Image Pixel Size\s*=\s*([\d.]+)\s*(pm|nm|µm|um|mm)/i.exec(t); if (m) return +m[1] * { pm: .001, nm: 1, 'µm': 1000, um: 1000, mm: 1e6 }[m[2].toLowerCase()];
+  m = /\bPixelWidth\s*=\s*([\d.]+e-?\+?\d+)/i.exec(t); if (m) return +m[1] * 1e9;
+}
+async function open(f) {
+  $('oops').textContent = '';
+  try {
+    const tiff = /\.tiff?$/i.test(f.name) || f.type === 'image/tiff', c = document.createElement('canvas'); let nm;
+    if (tiff) {
+      await lib('pako@2.1.0/dist/pako.min.js'); await lib('utif@3.1.0/UTIF.js');
+      const buf = await f.arrayBuffer(), pg = UTIF.decode(buf).filter(p => p.t256).sort((a, b) => b.t256[0] * b.t257[0] - a.t256[0] * a.t257[0])[0]; if (!pg) throw 0;
+      UTIF.decodeImage(buf, pg); c.width = pg.width; c.height = pg.height; c.getContext('2d').putImageData(new ImageData(new Uint8ClampedArray(UTIF.toRGBA8(pg)), pg.width, pg.height), 0, 0); nm = sizeInside(buf);
+    } else { const i = await createImageBitmap(f); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); }
+    show(c, f.name, nm);
+  } catch (e) { $('oops').textContent = e && e.message && /Couldn't load/.test(e.message) ? e.message : `${f.name} can't be opened as an image.`; }
+}
+function show(c, name, nm) {
+  const keep = $('keep').checked && S.nm;
+  Object.assign(S, { img: c, shown: c, w: c.width, h: c.height, file: name.replace(/\.[^.]+$/, '') || 'image', nm: nm || keep || null, from: nm ? 'read from the file' : keep ? 'kept from the last image' : '', bar: null, barNm: 0, shapes: [], draft: null, sel: null, undo: [], redo: [] });
+  $('br').value = $('co').value = 0; $('ask').hidden = true; $('start').hidden = true; $('work').hidden = false;
+  fit(); setTool(S.nm ? 'dist' : 'scale'); update(); if (nm) say('The pixel size was saved in this file, so the scale is set. ' + TIP.dist);
+  $('work').scrollIntoView({ block: 'start' });
+}
+function sample() {                                          // made-up SEM picture: laser-drilled holes, 4 pixels per micrometre
+  const W = 1280, H = 960, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'); let s = 7; const r = () => (s = s * 16807 % 2147483647) / 2147483647;
+  const bg = x.createLinearGradient(0, 0, W, H); bg.addColorStop(0, '#8d8d8d'); bg.addColorStop(1, '#6b6b6b'); x.fillStyle = bg; x.fillRect(0, 0, W, H);
+  x.globalAlpha = .12; for (let i = 0; i < 260; i++) { x.strokeStyle = r() > .5 ? '#FFF' : '#000'; x.lineWidth = 1 + r() * 2; const y = r() * H * 1.4 - 150; x.beginPath(); x.moveTo(0, y); x.lineTo(W, y + 170); x.stroke(); } x.globalAlpha = 1;
+  for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) {
+    const X = 190 + i * 300 + r() * 10, Y = 170 + j * 270 + r() * 10, R = 58 + r() * 5, ring = x.createRadialGradient(X, Y, R, X, Y, R + 34); ring.addColorStop(0, 'rgba(255,255,255,.75)'); ring.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = ring; x.beginPath(); x.arc(X, Y, R + 34, 0, 7); x.fill();
+    const h = x.createRadialGradient(X - 14, Y - 16, 6, X, Y, R); h.addColorStop(0, '#050505'); h.addColorStop(.8, '#1c1c1c'); h.addColorStop(1, '#3a3a3a'); x.fillStyle = h; x.beginPath(); for (let a = 0; a < 6.28; a += .12) { const q = R + (r() - .5) * 3; x.lineTo(X + q * Math.cos(a), Y + q * Math.sin(a)); } x.closePath(); x.fill();
+    x.fillStyle = 'rgba(235,235,235,.8)'; for (let n = 0; n < 12; n++) { const a = r() * 6.28, q = R + 12 + r() * 50; x.beginPath(); x.arc(X + q * Math.cos(a), Y + q * Math.sin(a), 1 + r() * 3, 0, 7); x.fill(); }
+  }
+  const d = x.getImageData(0, 0, W, H); for (let i = 0; i < d.data.length; i += 4) { const n = (r() - .5) * 34; d.data[i] += n; d.data[i + 1] += n; d.data[i + 2] += n; } x.putImageData(d, 0, 0);
+  x.fillStyle = '#000'; x.fillRect(0, H - 70, W, 70); x.fillStyle = '#FFF'; x.fillRect(40, H - 30, 200, 8); x.font = 'bold 24px Verdana, sans-serif'; x.fillText('50 µm', 98, H - 40); x.fillText('SYNTHETIC SAMPLE  (laser-drilled holes)', 330, H - 26);
+  show(c, 'sample.png'); say('Sample image: click the white scale bar in the bottom left corner. It is 50 µm long.');
+}
+
+/* ---------- saving ---------- */
+function save(b, name) { const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); say('Saved ' + name); }
+function table(sep) {
+  const u = S.nm ? ($('unit').value === 'auto' ? 1000 : +$('unit').value) : 1, f = S.nm ? S.nm / u : 1, un = S.nm ? UN[u].replace('µ', 'u') : 'px', n = v => v === undefined ? '' : +v.toPrecision(6);
+  const cell = v => sep === ',' && /[",\n]/.test(v) ? '"' + String(v).replace(/"/g, '""') + '"' : /^[=+@]/.test(v) ? "'" + v : v;
+  return [['name', 'type', 'length_' + un, 'width_' + un, 'height_' + un, 'diameter_' + un, 'perimeter_' + un, 'area_' + un + '2', 'angle_deg'], ...S.shapes.map(s => { const c = calc(s), l = v => n(v === undefined ? v : v * f); return [s.name, NAME[s.type], l(c.length), l(c.width), l(c.height), l(c.diameter), l(c.perimeter), n(c.area === undefined ? undefined : c.area * f * f), n(c.angle)]; })].map(r => r.map(cell).join(sep)).join('\r\n') + '\r\n';
+}
+function picture() {
+  const c = document.createElement('canvas'); c.width = S.w; c.height = S.h; const x = c.getContext('2d'), u = Math.max(1, Math.max(S.w, S.h) / 1100); x.drawImage(S.shown, 0, 0);
+  for (const s of S.shapes) shape(x, s, p => p, u, false);
+  if ($('bar').checked && S.nm) {
+    const want = S.w * .2 * S.nm, e = 10 ** Math.floor(Math.log10(want)), n = [5, 2, 1].find(v => v * e <= want) * e, w = n / S.nm, m = 16 * u, uu = n < 1000 ? 1 : n < 1e6 ? 1000 : 1e6;
+    x.fillStyle = 'rgba(0,0,0,.75)'; x.fillRect(S.w - w - 3 * m, m, w + 2 * m, 48 * u); x.fillStyle = '#FFF'; x.fillRect(S.w - w - 2 * m, m + 34 * u, w, 5 * u); x.font = `bold ${18 * u}px Verdana, sans-serif`; x.textAlign = 'center'; x.textBaseline = 'alphabetic'; x.fillText(+(n / uu).toPrecision(3) + ' ' + UN[uu], S.w - 2 * m - w / 2, m + 25 * u);
+  }
+  return c;
+}
+$('png').onclick = () => { if ($('bar').checked && !S.nm) return say('Set the scale first, so the scale bar is right.'); picture().toBlob(b => b ? save(b, S.file + '-measured.png') : say('This image is too large for your browser to save.'), 'image/png'); };
+$('csv').onclick = () => save(new Blob(['﻿' + table(',')], { type: 'text/csv' }), S.file + '-measurements.csv');
+$('copy').onclick = async () => { try { await navigator.clipboard.writeText(table('\t')); say('Copied. Paste it into Excel or a notebook.'); } catch { say("Your browser didn't allow copying. Use Save CSV instead."); } };
+
+/* ---------- everything else ---------- */
+for (const b of document.querySelectorAll('[data-t]')) b.onclick = () => setTool(b.dataset.t);
+$('undo').onclick = () => swap(S.undo, S.redo); $('redo').onclick = () => swap(S.redo, S.undo);
+$('in').onclick = () => zoom(1.4); $('out').onclick = () => zoom(1 / 1.4); $('fit').onclick = fit;
+$('clear').onclick = () => { mark(); S.shapes = []; S.sel = null; update(); say('Cleared. Undo brings them back.'); };
+$('br').oninput = $('co').oninput = tone; $('unit').onchange = update; $('col').onchange = redraw;
+$('file').onchange = e => { const f = e.target.files[0]; e.target.value = ''; if (f) open(f); };
+let sure = 0;
+$('other').onclick = () => { if (S.shapes.length && Date.now() - sure > 8000) { sure = Date.now(); return say('This clears your measurements, so save them first. Press Open another again to go ahead.'); } $('file').click(); };
+$('try').onclick = sample;
+let deep = 0; const has = e => [...(e.dataTransfer?.types || [])].includes('Files');
+addEventListener('dragenter', e => { if (has(e)) { deep++; document.body.classList.add('over'); } });
+addEventListener('dragleave', e => { if (has(e) && --deep <= 0) { deep = 0; document.body.classList.remove('over'); } });
+addEventListener('dragover', e => { if (has(e)) e.preventDefault(); });
+addEventListener('drop', e => { if (!has(e)) return; e.preventDefault(); deep = 0; document.body.classList.remove('over'); if (e.dataTransfer.files[0]) open(e.dataTransfer.files[0]); });
+addEventListener('paste', e => { const f = [...(e.clipboardData?.files || [])].find(f => f.type.startsWith('image/')); if (f) { e.preventDefault(); open(f); } });
+const ro = new ResizeObserver(redraw); ro.observe(cv);
+}
+</script>
+</body>
+</html>

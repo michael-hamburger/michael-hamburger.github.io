@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>TXM Viewer - Michael Hamburger</title>
+<link rel="icon" href="favicon.ico">
+<meta name="claude:search" content="Viewer for Zeiss Xradia X-ray microscope scans, built into an engineering student's personal site. Open a .txm file or a sample scan and browse slices and a 3D view. Nothing is uploaded. The page around it is styled like a late 1990s fan page with a starfield, rainbow WordArt and beveled buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Open Zeiss Xradia .txm reconstructions in your browser. Slices, 3D view, measurements and video export, with nothing uploaded.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="page">
+
+<header id="top">
+<h1>
+<svg viewBox="0 0 700 270" role="img" aria-label="TXM Viewer">
+<defs>
+<linearGradient id="wa" x2="1"><stop stop-color="#FF2020"/><stop offset=".2" stop-color="#FF9900"/><stop offset=".4" stop-color="#FFFF33"/><stop offset=".6" stop-color="#33FF33"/><stop offset=".8" stop-color="#33CCFF"/><stop offset="1" stop-color="#FF55FF"/></linearGradient>
+<radialGradient id="neb"><stop stop-color="#7722CC" stop-opacity=".75"/><stop offset="1" stop-color="#220055" stop-opacity="0"/></radialGradient>
+<path id="arc" d="M75 122Q350 46 625 122"/>
+</defs>
+<ellipse cx="350" cy="165" rx="345" ry="105" fill="url(#neb)"/>
+<g transform="translate(212 108) scale(.8)">
+        <g fill="none" stroke-width="2">
+          <path d="M70 60 L210 30 L290 70 L150 100 Z" fill="rgba(79,123,255,.2)" stroke="#4f7bff"/>
+          <path d="M110 20 L110 160 L250 130 L250 -10" transform="translate(0,30)" fill="rgba(47,208,111,.14)" stroke="#2fd06f"/>
+          <path d="M150 15 L150 155 L230 195 L230 55 Z" transform="translate(-10,-10)" fill="rgba(255,69,69,.14)" stroke="#ff4545"/>
+        </g>
+        <g fill="#eef6ff" opacity=".9"><circle cx="160" cy="80" r="5"/><circle cx="190" cy="74" r="4"/><circle cx="135" cy="92" r="3.5"/></g>
+      </g>
+<g font-family="Impact, 'Arial Black', 'Arial Narrow', sans-serif" font-size="78" font-weight="bold" aria-hidden="true">
+<g fill="#550077"><text transform="translate(7 8)"><textPath href="#arc" textLength="560" lengthAdjust="spacingAndGlyphs">TXM Viewer</textPath></text><text transform="translate(4 5)"><textPath href="#arc" textLength="560" lengthAdjust="spacingAndGlyphs">TXM Viewer</textPath></text></g>
+<text fill="url(#wa)" stroke="#FFF" stroke-width="1.5"><textPath href="#arc" textLength="560" lengthAdjust="spacingAndGlyphs">TXM Viewer</textPath></text>
+</g>
+</svg>
+</h1>
+<div class="hi">
+<p class="c"><b style="font-size:22px;color:#FFFF00">~*~ See inside stuff with X-rays!!! ~*~</b><br>
+No scan handy? Click "Try a sample scan" below.<br>Your files stay on your computer and are never uploaded.</p>
+<nav aria-label="Main">
+<a href="index.html#about">Home</a> <a href="index.html#research">Research</a> <a href="index.html#projects">Projects</a> <a href="index.html#radio">Radio</a> <a href="index.html#contact">Contact</a> <a class="page" href="tools.html">Tools &raquo;</a>
+</nav>
+</div>
+</header>
+
+<main class="tools">
+<iframe class="embed" id="viewer" src="txm-viewer.html" title="TXM viewer" allow="fullscreen; clipboard-write"></iframe>
+</main>
+
+<div class="bar"></div>
+
+<footer style="display:block">
+<p><a href="txm-viewer.html" target="_blank" rel="noopener">Open the viewer by itself in a new tab</a><br>
+Last updated: <code><time datetime="2026-12-15">2026-12-15</time></code><br><a href="tools.html">Back to my tools</a></p>
+</footer>
+
+</div>
+<script>
+/* A scan dropped on the page around the viewer opens in the viewer, instead of the browser leaving the site. */
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => {
+  e.preventDefault();
+  const f = e.dataTransfer.files[0];
+  try { if (f) document.getElementById('viewer').contentWindow.__txm.openFile(f); } catch (err) { }
+});
+</script>
+</body>
+</html>
