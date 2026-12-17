@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Slow-Scan TV - Michael Hamburger</title>
+<link rel="icon" href="favicon.ico">
+<meta name="claude:search" content="Slow-scan television (SSTV) tool on an engineering student's personal site. Receives pictures sent as sound over ham radio, from a microphone, a recording or another browser tab, and turns pictures with callsign text into SSTV audio to play or save. Scottie, Martin and Robot modes. Styled like a late 1990s fan page with a starfield, rainbow WordArt and beveled buttons.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Free SSTV encoder and decoder by Michael Hamburger. Send and receive slow-scan television pictures in your browser in Scottie, Martin and Robot modes. Nothing is uploaded.">
+<link rel="stylesheet" href="style.css">
+<style>
+[hidden] { display: none !important; }
+main * { min-width: 0; }
+button, select, input { font: inherit; font-size: 16px; }
+button, .pick { display: inline-block; min-height: 44px; padding: 6px 12px; border: 4px outset #DDD; background: #C0C0C0; color: #000099; font-weight: bold; cursor: pointer; }
+button:hover, .pick:hover { color: #CC0000; } button:active, .pick:active { border-style: inset; }
+button:disabled { color: #666; cursor: default; }
+button.big { background: #66FFCC; border-color: #CCFFEE #229977 #229977 #CCFFEE; border-style: solid; } button.stop { background: #FF9999; border-color: #FFDDDD #993333 #993333 #FFDDDD; border-style: solid; }
+button:focus-visible, select:focus-visible, input:focus-visible, canvas:focus-visible, .file:focus-visible + .pick { outline: 3px dashed #FFFF00; outline-offset: 2px; }
+select, input[type=text] { min-height: 44px; padding: 0 8px; border: 3px inset #CCC; background: #FFF; color: #000; color-scheme: light; max-width: 100%; }
+input[type=color] { width: 54px; height: 44px; padding: 2px; border: 3px inset #CCC; background: #FFF; } input { accent-color: #FF33CC; }
+.file { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px; }
+#rxbox { background: #003333; border-color: #66CC99; margin-bottom: 16px; } #txbox { background: #330066; border-color: #FF99FF; margin-bottom: 16px; } #tips { background: #402000; border-color: #FFAA55; }
+#rxbox h2 { color: #66FF99; } #txbox h2, #tips h2 { color: #FFFF66; }
+.say { margin: 0 0 10px; padding: 6px 10px; background: #000080; border: 3px inset #CCC; color: #FFFF00; min-height: 38px; }
+.say.bad { color: #FF9999; }
+.tv { display: block; width: 100%; max-width: 640px; height: auto; margin: 0 auto 10px; border: 8px ridge #999; background: #000; }
+#tx { touch-action: none; cursor: grab; } #tx:active { cursor: grabbing; }
+#fall { display: block; width: 100%; height: 92px; border: 3px inset #CCC; background: #000022; }
+.marks { position: relative; height: 22px; margin-bottom: 8px; font-size: 13px; color: #9CF; } .marks span { position: absolute; transform: translateX(-50%); white-space: nowrap; } .marks span::before { content: "\2191 "; }
+#meter { flex: 1 1 120px; height: 18px; border: 3px inset #CCC; background: #111; } #meter i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, #0C0 70%, #FF0 88%, #F33); background-size: 100% 100%; }
+label.f { display: grid; grid-template-columns: 118px minmax(0, 1fr); gap: 8px; align-items: center; min-height: 44px; margin-bottom: 8px; } label.f input[type=range], label.f input[type=text], label.f select { width: 100%; }
+label.k { display: flex; gap: 8px; align-items: center; min-height: 44px; } label.k input { width: 22px; height: 22px; flex: none; }
+#got { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; } #got li { margin: 0; }
+#got button { width: 100%; padding: 4px; font-size: 13px; line-height: 1.25; } #got img { display: block; width: 100%; height: auto; margin-bottom: 4px; } #got button[aria-pressed=true] { background: #FFFF99; border-style: inset; }
+#bar { height: 22px; border: 3px inset #CCC; background: #111; margin-bottom: 10px; } #bar i { display: block; height: 100%; width: 0; background: repeating-linear-gradient(90deg, #39F 0 12px, #16A 12px 15px); }
+details { margin-bottom: 10px; } summary { min-height: 34px; color: #FFCC00; font-weight: bold; cursor: pointer; }
+.over #txbox { border-color: #FFFF00; border-style: dashed; }
+#oops { color: #FFCC00; text-align: center; font-weight: bold; } #oops:empty { display: none; }
+@media (min-width: 1000px) { #two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; } }
+.row > label { display: inline-flex; gap: 8px; align-items: center; }
+</style>
+</head>
+<body>
+<div id="page">
+
+<header id="top">
+<h1>
+<svg viewBox="0 0 700 300" role="img" aria-label="Slow-Scan TV">
+<defs>
+<linearGradient id="wa" x2="1"><stop stop-color="#FF2020"/><stop offset=".2" stop-color="#FF9900"/><stop offset=".4" stop-color="#FFFF33"/><stop offset=".6" stop-color="#33FF33"/><stop offset=".8" stop-color="#33CCFF"/><stop offset="1" stop-color="#FF55FF"/></linearGradient>
+<linearGradient id="woodtv" y2="1"><stop stop-color="#B5733A"/><stop offset="1" stop-color="#6B3A14"/></linearGradient>
+<radialGradient id="neb"><stop stop-color="#7722CC" stop-opacity=".75"/><stop offset="1" stop-color="#220055" stop-opacity="0"/></radialGradient>
+<clipPath id="glass"><rect x="272" y="156" width="130" height="98" rx="12"/></clipPath>
+<path id="arc" d="M80 118Q350 34 620 118"/>
+</defs>
+<ellipse cx="350" cy="195" rx="345" ry="115" fill="url(#neb)"/>
+<path d="M130 285l32-150 32 150M140 238h44M146 208h32M152 178h20M140 238l38-30M184 238l-38-30M134 268h56" fill="none" stroke="#CCC" stroke-width="4"/><path d="M162 135v-18" stroke="#F33" stroke-width="5"/>
+<g fill="none" stroke="#FFFF66" stroke-width="5" stroke-linecap="round"><path class="w" d="M186 128q10 14 0 28"/><path class="w w2" d="M204 118q18 24 0 48"/><path class="w w3" d="M222 108q26 34 0 68"/></g>
+<path d="M336 142l-34-34M350 142l30-36" stroke="#CCC" stroke-width="5" stroke-linecap="round"/>
+<rect x="252" y="140" width="218" height="130" rx="14" fill="url(#woodtv)" stroke="#2A1404" stroke-width="4"/><path d="M280 270l-10 18M442 270l10 18" stroke="#2A1404" stroke-width="9" stroke-linecap="round"/>
+<rect x="264" y="148" width="146" height="114" rx="16" fill="#222"/>
+<g clip-path="url(#glass)"><path d="M272 156h130v98H272z" fill="#66BBFF"/><circle cx="372" cy="180" r="13" fill="#FFEE66"/><path d="M272 226l40-40 28 26 22-18 40 34v26H272z" fill="#33AA55"/><path d="M272 226h130v28H272z" fill="#111"/><path d="M272 220h130v6H272z" fill="#FFF"/></g>
+<circle cx="440" cy="172" r="12" fill="#DDC" stroke="#222" stroke-width="3"/><circle cx="440" cy="206" r="12" fill="#DDC" stroke="#222" stroke-width="3"/><path d="M428 232h24M428 240h24M428 248h24" stroke="#2A1404" stroke-width="4"/>
+<path d="M500 205q10-46 20 0t20 0q6-70 12 0t12 0q6-46 12 0t12 0q10-60 20 0" fill="none" stroke="#33FFCC" stroke-width="5" stroke-linecap="round"/>
+<g font-family="Impact, 'Arial Black', 'Arial Narrow', sans-serif" font-size="80" font-weight="bold" aria-hidden="true">
+<g fill="#550077"><text transform="translate(7 8)"><textPath href="#arc" textLength="550" lengthAdjust="spacingAndGlyphs">Slow-Scan TV</textPath></text><text transform="translate(4 5)"><textPath href="#arc" textLength="550" lengthAdjust="spacingAndGlyphs">Slow-Scan TV</textPath></text></g>
+<text fill="url(#wa)" stroke="#FFF" stroke-width="1.5"><textPath href="#arc" textLength="550" lengthAdjust="spacingAndGlyphs">Slow-Scan TV</textPath></text>
+</g>
+</svg>
+</h1>
+<div class="hi">
+<p class="c"><b style="font-size:22px;color:#FFFF00">~*~ Pictures you can hear!!! ~*~</b><br>
+Hams send pictures over the radio as sound, one line at a time.<br>Receive them here, or turn your own picture into sound. Nothing is uploaded.</p>
+<nav aria-label="Main">
+<a href="index.html#about">Home</a> <a href="index.html#research">Research</a> <a href="index.html#projects">Projects</a> <a href="index.html#radio">Radio</a> <a href="index.html#contact">Contact</a> <a class="page" href="tools.html">Tools &raquo;</a>
+</nav>
+</div>
+</header>
+
+<main class="tools">
+<p id="oops" role="alert"></p>
+<div id="two">
+
+<section class="panel" id="rxbox">
+<h2>Receive</h2>
+<div class="row">
+<button id="mic" class="big">Listen to a microphone</button>
+<button id="tab">Listen to another tab</button>
+<input class="file" type="file" id="rec" accept="audio/*,video/*"><label class="pick" for="rec">Open a recording</label>
+<button id="demo">Try a sample signal</button>
+<button id="halt" class="stop" hidden>Stop listening</button>
+</div>
+<label class="f" id="inrow" hidden>Sound input <select id="indev"></select></label>
+<p class="say" id="rsay" role="status">Pick where the sound comes from. No radio handy? Click "Try a sample signal".</p>
+<canvas class="tv" id="rx" width="320" height="256" role="img" aria-label="Received picture"></canvas>
+<canvas id="fall" width="340" height="46" aria-hidden="true"></canvas>
+<div class="marks" aria-hidden="true"><span style="left:11.8%">sync</span><span style="left:29.4%">black</span><span style="left:76.5%">white</span></div>
+<div class="row"><span>Level</span><div id="meter"><i></i></div></div>
+<div class="row">
+<button id="keep" disabled>Save picture</button>
+<label>Mode <select id="rmode"><option value="">Automatic</option></select></label>
+<button id="now" disabled title="Start drawing right away, without waiting for the start of a picture">Start now</button>
+<button id="end" disabled>Finish early</button>
+</div>
+<details id="fix"><summary>Straighten a crooked picture</summary>
+<p>It straightens itself as it goes. If one still leans or is off to the side, nudge it here.</p>
+<label class="f">Lean <input type="range" id="lean" min="-120" max="120" step="0.5" value="0" disabled></label>
+<label class="f">Left / right <input type="range" id="side" min="-160" max="160" step="1" value="0" disabled></label>
+</details>
+<h3 id="goth" hidden>Pictures received</h3>
+<ul id="got"></ul>
+</section>
+
+<section class="panel" id="txbox">
+<h2>Send</h2>
+<div class="row"><input class="file" type="file" id="img" accept="image/*"><label class="pick" for="img">Choose a picture</label><span>or drop or paste one here</span></div>
+<canvas class="tv" id="tx" width="320" height="256" tabindex="0" role="img" aria-label="Picture to send. Drag it, or use the arrow keys, to move the picture inside the frame."></canvas>
+<label class="f">Zoom <input type="range" id="zoom" min="0" max="100" value="0"></label>
+<label class="f">Mode <select id="tmode"></select></label>
+<label class="f">Your callsign <input type="text" id="call" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="N0CALL"></label>
+<label class="f">Their callsign <input type="text" id="their" maxlength="12" autocapitalize="characters" autocomplete="off" spellcheck="false" placeholder="if you're replying"></label>
+<div class="row"><span>Fill in:</span><button data-fill="cq">CQ</button><button data-fill="re">Reply</button><button data-fill="73">73</button><button data-fill="">Clear</button></div>
+<label class="f">Top text <input type="text" id="t1" maxlength="40"></label>
+<label class="f">Bottom text <input type="text" id="t2" maxlength="40"></label>
+<div class="row"><label>Color <input type="color" id="ink" value="#ffff00"></label><label>Size <select id="size"><option value="26">Small</option><option value="36" selected>Medium</option><option value="50">Large</option></select></label></div>
+<label class="k"><input type="checkbox" id="cw"> Send my callsign in Morse code at the end</label>
+<label class="k"><input type="checkbox" id="vox"> Start with tones that wake up a VOX radio</label>
+<label class="f" id="outrow" hidden>Play through <select id="outdev"></select></label>
+<label class="f">Volume <input type="range" id="vol" min="5" max="100" value="70"></label>
+<div class="row"><button id="play" class="big">Play it</button><button id="save">Save as WAV</button></div>
+<div id="bar"><i></i></div>
+<p class="say" id="tsay" role="status"></p>
+</section>
+</div>
+
+<section class="panel" id="tips">
+<h2>How to use it on the air</h2>
+<ul>
+<li><b>Listen first.</b> The busiest spot is 14.230 MHz, upper sideband. Daytime and weekends are best, and listening is open to everyone.</li>
+<li><b>No radio?</b> Open a WebSDR in another tab, tune it there, and click "Listen to another tab". That works in Chrome and Edge on a computer. Tick the box to share the tab's audio.</li>
+<li><b>Use a cable if you can.</b> Holding a phone or laptop up to the speaker works, but a cable or USB interface gives a much cleaner picture.</li>
+<li><b>Tuned in late?</b> It can pick up most pictures partway through. If it doesn't, choose the mode and click "Start now".</li>
+<li><b>Sending:</b> you need an amateur radio license. Keep the volume low enough that your radio's ALC barely moves, and set your callsign so it goes out with the picture.</li>
+<li><b>Modes:</b> Scottie 1 is the usual choice in North America, Martin 1 in Europe, and Robot 36 is quick. The space station mostly uses PD120, which this can't read yet.</li>
+</ul>
+</section>
+</main>
+
+<div class="bar"></div>
+<footer style="display:block">
+<p>Last updated: <code><time datetime="2026-12-16">2026-12-16</time></code><br><a href="tools.html">Back to my tools</a></p>
+</footer>
+</div>
+<script src="sstv-engine.js"></script>
+<script>
+{
+const $ = (id) => document.getElementById(id), { MODES, encode, wav, Receiver } = SSTV;
+const store = { get(k, d) { try { return localStorage.getItem('sstv-' + k) ?? d; } catch { return d; } }, set(k, v) { try { localStorage.setItem('sstv-' + k, v); } catch { /* fine */ } } };
+const oops = (t) => { $('oops').textContent = t; if (t) $('oops').scrollIntoView({ block: 'nearest' }); };
+const rsay = (t, bad) => { $('rsay').textContent = t; $('rsay').classList.toggle('bad', !!bad); }, tsay = (t) => { $('tsay').textContent = t; };
+const clock = (s) => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+const order = ['s1', 's2', 'sdx', 'm1', 'm2', 'r36', 'r72'];
+for (const id of order) { $('rmode').add(new Option(MODES[id].name, id)); $('tmode').add(new Option(`${MODES[id].name} (${Math.round(MODES[id].seconds)} seconds)`, id)); }
+const download = (blob, name) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); };
+const stamp = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}-${String(d.getHours()).padStart(2, '0')}${String(d.getMinutes()).padStart(2, '0')}${String(d.getSeconds()).padStart(2, '0')}`;
+
+// ---------- The test card (also the sample signal) ----------
+function card(w, h) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  const sky = g.createLinearGradient(0, 0, 0, h * 0.7); sky.addColorStop(0, '#1b2a7a'); sky.addColorStop(0.6, '#c8568a'); sky.addColorStop(1, '#ffb04a'); g.fillStyle = sky; g.fillRect(0, 0, w, h);
+  g.fillStyle = '#fff3a0'; g.beginPath(); g.arc(w * 0.72, h * 0.5, 30, 0, 7); g.fill();
+  g.fillStyle = '#3b2a6b'; g.beginPath(); g.moveTo(0, h * 0.66); for (const [x, y] of [[0.12, 0.5], [0.24, 0.6], [0.4, 0.42], [0.55, 0.62], [0.7, 0.54], [0.86, 0.64], [1, 0.52]]) g.lineTo(w * x, h * y); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+  g.fillStyle = '#1c6b3c'; g.beginPath(); g.moveTo(0, h * 0.72); g.quadraticCurveTo(w * 0.4, h * 0.6, w, h * 0.74); g.lineTo(w, h); g.lineTo(0, h); g.fill();
+  g.strokeStyle = '#f2f2f2'; g.lineWidth = 3; g.beginPath(); g.moveTo(52, h * 0.74); g.lineTo(70, 46); g.lineTo(88, h * 0.74); for (let i = 1; i < 5; i++) { const y = 46 + (h * 0.74 - 46) * i / 5, d = 18 * i / 5; g.moveTo(70 - d, y); g.lineTo(70 + d, y); } g.stroke();
+  g.lineWidth = 4; g.beginPath(); for (const [y, l] of [[46, 34], [56, 26]]) { g.moveTo(70 - l, y); g.lineTo(70 + l, y); } g.stroke(); g.fillStyle = '#ff3030'; g.beginPath(); g.arc(70, 40, 5, 0, 7); g.fill();
+  ['#ffffff', '#ffff00', '#00ffff', '#00ff00', '#ff00ff', '#ff0000', '#0000ff', '#000000'].forEach((k, i) => { g.fillStyle = k; g.fillRect(i * w / 8, h - 34, w / 8 + 1, 22); });
+  const gray = g.createLinearGradient(0, 0, w, 0); gray.addColorStop(0, '#000'); gray.addColorStop(1, '#fff'); g.fillStyle = gray; g.fillRect(0, h - 12, w, 12);
+  return c;
+}
+
+// ---------- Receiving ----------
+const rxc = $('rx').getContext('2d'), fall = $('fall').getContext('2d', { willReadFrequently: true });
+let rx = null, ctx = null, src = null, stream = null, tap = null, cur = null, dirty = false, job = 0, shelf = [], shown = null;
+function idle(text) { const c = $('rx'); c.height = 256; rxc.fillStyle = '#000'; rxc.fillRect(0, 0, 320, 256); ['#888', '#883', '#388', '#383', '#838', '#833', '#338'].forEach((k, i) => { rxc.fillStyle = k; rxc.fillRect(i * 320 / 7, 0, 46, 178); }); rxc.fillStyle = '#111'; rxc.fillRect(0, 178, 320, 78); rxc.fillStyle = '#EEE'; rxc.font = 'bold 22px "Courier New", monospace'; rxc.textAlign = 'center'; rxc.fillText(text, 160, 224); }
+idle('NO SIGNAL');
+function paint(p) { const c = $('rx'); if (c.height !== p.mode.h) c.height = p.mode.h; rxc.putImageData(new ImageData(p.pixels, p.mode.w, p.mode.h), 0, 0); if (!p.done) { rxc.fillStyle = '#FFFF00'; rxc.fillRect(0, Math.min(p.lines, p.mode.h - 1), 320, 1); } }
+function listenWith(rate) {
+  rx = new Receiver(rate, (e, p) => {
+    if (e === 'start') { cur = p; shown = p; marks(); }
+    if (e === 'done') { if (p.lines >= 12) shelve(p); cur = null; if (p.lines < 12 && shown === p) { shown = null; idle('NO SIGNAL'); } marks(); }
+    if (shown === p) dirty = true;
+  });
+  rx.force = $('rmode').value; return rx;
+}
+function marks() { $('now').disabled = !rx || !!cur; $('end').disabled = !cur; const ok = shown && shown.done; $('keep').disabled = !ok; const bend = ok && shown.keep; for (const k of ['lean', 'side']) $(k).disabled = !bend; $('lean').value = shown?.leanPx || 0; $('side').value = shown?.sidePx || 0; }
+function thumb(p) { const c = document.createElement('canvas'); c.width = 320; c.height = p.mode.h; c.getContext('2d').putImageData(new ImageData(p.pixels, 320, p.mode.h), 0, 0); return c; }
+function shelve(p) {
+  p.when = new Date(); const old = shelf[0]; if (old) { old.keep = null; old.rx = null; } // only the newest keeps its sound, for straightening
+  shelf.unshift(p); if (shelf.length > 24) shelf.pop(); shelfDraw();
+}
+function shelfDraw() {
+  $('goth').hidden = !shelf.length;
+  $('got').replaceChildren(...shelf.map((p) => { const li = document.createElement('li'), b = document.createElement('button'), i = new Image(); i.src = thumb(p).toDataURL(); i.alt = ''; b.append(i, p.mode.name, document.createElement('br'), p.when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); b.setAttribute('aria-pressed', String(p === shown)); b.onclick = () => { shown = p; dirty = true; marks(); shelfDraw(); }; li.append(b); return li; }));
+}
+async function quiet() { job++; if (rx && cur) rx.stop(); tap?.disconnect?.(); src?.disconnect?.(); stream?.getTracks().forEach((t) => t.stop()); src = stream = tap = null; if (ctx) { const c = ctx; ctx = null; await c.close().catch(() => {}); } $('halt').hidden = true; $('inrow').hidden = true; rx = null; marks(); }
+const WORKLET = `registerProcessor('tap', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(2048); this.n = 0; } process(i) { const c = i[0]; if (c && c.length) for (let k = 0; k < c[0].length; k++) { let s = 0; for (const x of c) s += x[k]; this.b[this.n++] = s / c.length; if (this.n === 2048) { this.port.postMessage(this.b); this.b = new Float32Array(2048); this.n = 0; } } return true; } });`;
+async function live(s, what) {
+  stream = s; ctx = new AudioContext(); await ctx.resume(); src = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); const r = listenWith(ctx.sampleRate), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+  try { const u = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u); tap = new AudioWorkletNode(ctx, 'tap'); tap.port.onmessage = (e) => r === rx && r.feed(e.data); }
+  catch { tap = ctx.createScriptProcessor(2048, 1, 1); tap.onaudioprocess = (e) => r === rx && r.feed(e.inputBuffer.getChannelData(0).slice()); } // older browsers
+  src.connect(tap); tap.connect(mute); what && (r.what = what); $('halt').hidden = false; marks();
+  s.getAudioTracks()[0].onended = () => { if (stream === s) { quiet(); rsay('The sound stopped.'); } };
+}
+const plain = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }; // these would ruin the picture
+async function mic(id) {
+  oops(''); if (!navigator.mediaDevices?.getUserMedia) return oops("This browser won't share a microphone with this page.");
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { ...plain, ...(id ? { deviceId: { exact: id } } : {}) } }); await quiet(); await live(s, 'mic'); await devices(s.getAudioTracks()[0].getSettings().deviceId); }
+  catch (e) { rsay(e.name === 'NotAllowedError' ? "The microphone was blocked. Allow it in your browser's address bar, then try again." : "Couldn't open that microphone. Is it plugged in, or in use by another program?", true); }
+}
+async function devices(used) {
+  const d = await navigator.mediaDevices.enumerateDevices(), ins = d.filter((x) => x.kind === 'audioinput' && x.label), outs = d.filter((x) => x.kind === 'audiooutput' && x.label);
+  $('indev').replaceChildren(...ins.map((x) => new Option(x.label, x.deviceId, false, x.deviceId === used))); $('inrow').hidden = !ins.length;
+  if (outs.length && 'setSinkId' in AudioContext.prototype) { const v = $('outdev').value; $('outdev').replaceChildren(...outs.map((x) => new Option(x.label, x.deviceId, false, x.deviceId === v))); $('outrow').hidden = false; }
+}
+$('mic').onclick = () => mic($('indev').value); $('indev').onchange = () => mic($('indev').value);
+$('tab').hidden = !navigator.mediaDevices?.getDisplayMedia;
+$('tab').onclick = async () => {
+  oops(''); let s; try { s = await navigator.mediaDevices.getDisplayMedia({ video: true, audio: { ...plain, suppressLocalAudioPlayback: false }, systemAudio: 'include' }); } catch { return rsay('No tab was chosen.'); }
+  if (!s.getAudioTracks().length) { s.getTracks().forEach((t) => t.stop()); return rsay('That came without sound. Choose a browser tab, and turn on "Also share tab audio".', true); }
+  await quiet(); await live(s, 'tab');
+};
+$('halt').onclick = async () => { await quiet(); rsay('Stopped listening.'); };
+/** Runs recorded sound through the receiver, `speed` times faster than real life (0 = as fast as it goes). */
+async function run(samples, rate, speed, name) {
+  await quiet(); const mine = job, r = listenWith(rate), before = shelf.length ? shelf[0] : null; let at = 0, count = 0; const on = r.on; r.on = (e, p) => { if (e === 'done' && p.lines >= 12) count++; on(e, p); };
+  r.what = name; $('halt').hidden = false; $('halt').textContent = 'Stop'; let last = performance.now(), goal = 0;
+  await new Promise((ok) => { const go = () => { if (mine !== job) return ok(); const t0 = performance.now(); goal = speed ? goal + Math.min(0.1, (t0 - last) / 1000) * rate * speed : Infinity; last = t0; while (at < samples.length && at < goal && performance.now() - t0 < 14) { r.feed(samples.subarray(at, at + 4096)); at += 4096; } r.part = at / samples.length; at < samples.length ? (document.hidden ? setTimeout(go, 20) : requestAnimationFrame(go)) : ok(); }; go(); });
+  $('halt').textContent = 'Stop listening'; if (mine !== job) return; r.feed(new Float32Array(Math.round(rate * 0.3))); if (cur) r.stop(); await quiet(); rsay(count ? `Finished. Found ${count === 1 ? 'a picture' : count + ' pictures'} in ${name}.` : `No pictures found in ${name}. If you know the mode, choose it and try again.`, !count);
+}
+async function recording(f) {
+  oops(''); rsay('Opening ' + f.name + '...'); let b; const c = new OfflineAudioContext(1, 1, 48000);
+  try { b = await c.decodeAudioData(await f.arrayBuffer()); } catch { return rsay("Couldn't read any sound from " + f.name + '. WAV, MP3, M4A, OGG and FLAC usually work.', true); }
+  const x = new Float32Array(b.length); for (let ch = 0; ch < b.numberOfChannels; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < d.length; i++) x[i] += d[i] / b.numberOfChannels; }
+  run(x, b.sampleRate, 0, f.name);
+}
+$('rec').onchange = () => { const f = $('rec').files[0]; $('rec').value = ''; if (f) recording(f); };
+$('demo').onclick = () => {
+  oops(''); const c = card(320, 240), g = c.getContext('2d'); words(g, 320, 240, 'CQ SSTV', 'SAMPLE', '#ffff00', 36);
+  const s = encode(g.getImageData(0, 0, 320, 240).data, 'r36', { rate: 24000 }), x = new Float32Array(s.samples.length + 24000); x.set(s.samples, 14000); for (let i = 0; i < x.length; i++) x[i] = x[i] * 0.5 + (Math.random() - 0.5) * 0.22; // a bit of static
+  run(x, 24000, 6, 'the sample signal');
+};
+$('rmode').onchange = () => { if (rx) rx.force = $('rmode').value; };
+$('now').onclick = () => { if (!rx) return; if (!$('rmode').value) return rsay('Choose the mode first. "Start now" needs to know what it is drawing.', true); rx.startNow($('rmode').value); };
+$('end').onclick = () => rx?.stop();
+$('keep').onclick = () => { if (shown?.done) thumb(shown).toBlob((b) => download(b, `sstv-${stamp(shown.when || new Date())}-${shown.mode.name.toLowerCase().replace(' ', '-')}.png`)); };
+let bending = 0; const bend = () => { const p = shown; if (!p?.keep) return; p.leanPx = +$('lean').value; p.sidePx = +$('side').value; const px = p.mode.at[p.mode.color === 'rgb' ? 'G' : 'Y'][1] / 320; p.slant = -p.leanPx * px / (p.mode.ms * p.mode.h); p.shift = -p.sidePx * px; if (!bending) bending = requestAnimationFrame(() => { bending = 0; p.redraw(); dirty = true; clearTimeout(bend.t); bend.t = setTimeout(shelfDraw, 400); }); };
+$('lean').oninput = $('side').oninput = bend;
+
+// The tuning display: a picture of the last couple of seconds of sound
+const N = 512, cosT = new Float32Array(N / 2).map((_, i) => Math.cos(2 * Math.PI * i / N)), sinT = new Float32Array(N / 2).map((_, i) => Math.sin(2 * Math.PI * i / N)), win = new Float32Array(N).map((_, i) => 0.5 - 0.5 * Math.cos(2 * Math.PI * i / N));
+function spectrum(r) {
+  const o = r.n - r.base - N; if (o < 0) return null; const a = new Float32Array(N), b = new Float32Array(N);
+  for (let i = 0, j = 0; i < N; i++) { a[j] = r.re[o + i] * win[i]; b[j] = r.im[o + i] * win[i]; let m = N >> 1; while (j & m) { j ^= m; m >>= 1; } j |= m; }
+  for (let L = 2; L <= N; L <<= 1) { const h = L >> 1, s = N / L; for (let i = 0; i < N; i += L) for (let j = 0; j < h; j++) { const c = cosT[j * s], d = -sinT[j * s], x = a[i + j + h] * c - b[i + j + h] * d, y = a[i + j + h] * d + b[i + j + h] * c; a[i + j + h] = a[i + j] - x; b[i + j + h] = b[i + j] - y; a[i + j] += x; b[i + j] += y; } }
+  const out = new Float32Array(340); for (let x = 0; x < 340; x++) { const f = 1000 + x * 5 - 1900, k = (Math.round(f * N / r.rate) + N) % N; out[x] = a[k] * a[k] + b[k] * b[k]; } return out;
+}
+let tick = 0, floor = 1e-6, peakS = 1e-3;
+function frame() {
+  if (rx) {
+    if (++tick % 2 === 0) { const s = spectrum(rx); if (s) { let m = 0, mean = 0; for (const v of s) { if (v > m) m = v; mean += v; } peakS = Math.max(m, peakS * 0.98, 1e-5); fall.drawImage(fall.canvas, 0, 1); const im = fall.createImageData(340, 1); for (let x = 0; x < 340; x++) { const v = Math.max(0, 1 + Math.log10(s[x] / peakS + 1e-9) / 3.2); im.data[x * 4] = v > 0.6 ? (v - 0.6) * 640 : 0; im.data[x * 4 + 1] = v > 0.3 ? (v - 0.3) * 360 : 0; im.data[x * 4 + 2] = 30 + v * 200; im.data[x * 4 + 3] = 255; } fall.putImageData(im, 0, 0); } }
+    $('meter').firstChild.style.width = Math.min(100, Math.sqrt(rx.level) * 100) + '%';
+    const p = cur, lv = rx.level;
+    if (tick % 12 === 0) rsay(p ? `${p.mode.name}: line ${p.lines} of ${p.mode.h}${rx.part === undefined ? ', ' + clock((p.mode.h - p.lines) * p.mode.ms / 1000) + ' left' : ''}${p.late ? ' (joined partway)' : ''}${Math.abs(p.off) > 25 ? `. Tuned ${Math.abs(Math.round(p.off))} Hz ${p.off > 0 ? 'high' : 'low'}, corrected` : ''}${p.lines > 12 && p.locked < 0.5 ? '. Weak signal' : ''}` : rx.part !== undefined ? `Looking through ${rx.what}: ${Math.round(rx.part * 100)}%` : lv < 0.003 ? "Listening, but it's silent. Check the input and volume." : lv > 0.98 ? 'Listening. The sound is too loud and may be distorted, so turn it down.' : 'Listening for a picture...');
+  } else $('meter').firstChild.style.width = '0';
+  if (dirty && shown) { dirty = false; paint(shown); if (shown.done) marks(); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// ---------- Sending ----------
+const txc = $('tx').getContext('2d', { willReadFrequently: true });
+let pic = null, px = 0, py = 0, play = null;
+function words(g, w, h, a, b, ink, size) {
+  g.textAlign = 'center'; g.lineJoin = 'round'; g.fillStyle = ink; g.strokeStyle = '#000';
+  for (const [t, top] of [[a, 1], [b, 0]]) { if (!t) continue; let s = size; const f = () => { g.font = `bold ${s}px Verdana, "DejaVu Sans", sans-serif`; }; f(); while (s > 10 && g.measureText(t).width > w - 16) { s--; f(); } g.lineWidth = Math.max(3, s / 6); const y = top ? s * 0.95 + 4 : h - s * 0.3 - 5; g.strokeText(t, w / 2, y); g.fillText(t, w / 2, y); }
+}
+const tm = () => MODES[$('tmode').value];
+function frameOf() { const { w, h } = tm(), p = pic || card(w, h), fill = Math.max(w / p.width, h / p.height), fit = Math.min(w / p.width, h / p.height), z = +$('zoom').value, k = fit === fill || z >= 20 ? fill * (1 + Math.max(0, z - (fit === fill ? 0 : 20)) / 25) : fit + (fill - fit) * z / 20; return { w, h, p, k, mx: Math.max(0, (p.width * k - w) / 2), my: Math.max(0, (p.height * k - h) / 2) }; }
+function compose(line) {
+  const { w, h, p, k, mx, my } = frameOf(); if ($('tx').height !== h) $('tx').height = h; px = Math.max(-mx, Math.min(mx, px)); py = Math.max(-my, Math.min(my, py));
+  txc.fillStyle = '#000'; txc.fillRect(0, 0, w, h); txc.imageSmoothingQuality = 'high'; txc.drawImage(p, (w - p.width * k) / 2 + px, (h - p.height * k) / 2 + py, p.width * k, p.height * k);
+  words(txc, w, h, $('t1').value, $('t2').value, $('ink').value, +$('size').value); if (line >= 0) { txc.fillStyle = 'rgba(0,0,0,.55)'; txc.fillRect(0, line, w, h); txc.fillStyle = '#FFFF00'; txc.fillRect(0, line, w, 1); }
+}
+async function openPicture(f) {
+  oops(''); try { const b = await createImageBitmap(f), s = Math.min(1, 1600 / Math.max(b.width, b.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(b.width * s)); c.height = Math.max(1, Math.round(b.height * s)); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); pic = c; px = py = 0; $('zoom').value = Math.abs(c.width / c.height - 1.25) < 0.02 ? 0 : 20; halt(); compose(); tsay('Drag the picture to move it.'); }
+  catch { oops("Couldn't open " + (f.name || 'that') + ' as a picture. JPG, PNG, GIF and WebP work.'); }
+}
+$('img').onchange = () => { const f = $('img').files[0]; $('img').value = ''; if (f) openPicture(f); };
+const callOf = (id) => $(id).value.trim().toUpperCase();
+document.querySelectorAll('[data-fill]').forEach((b) => { b.onclick = () => {
+  const me = callOf('call'), you = callOf('their'), k = b.dataset.fill; if (k && !me) { tsay('Type your callsign first.'); $('call').focus(); return; } if (k === 're' && !you) { tsay('Type their callsign first.'); $('their').focus(); return; }
+  [$('t1').value, $('t2').value] = { cq: ['CQ SSTV', me], re: [`${you} DE ${me}`, 'UR 595'], 73: ['73!', you ? `${you} DE ${me}` : me], '': ['', ''] }[k]; changed();
+}; });
+const job2 = () => { compose(); const id = callOf('call'); return encode(txc.getImageData(0, 0, tm().w, tm().h).data, tm().id, { rate: 48000, vox: $('vox').checked, id: $('cw').checked && id ? 'DE ' + id : '' }); };
+function halt(said) { if (!play) return; const p = play; play = null; p.node.onended = null; try { p.node.stop(); } catch { /* already over */ } p.ctx.close(); $('play').textContent = 'Play it'; $('play').className = 'big'; $('bar').firstChild.style.width = '0'; compose(); if (said) tsay(said); }
+function changed() { halt('Stopped, because the picture changed.'); compose(); }
+$('play').onclick = async () => {
+  if (play) return halt('Stopped.'); if ($('cw').checked && !callOf('call')) { tsay('Type your callsign first, so it can be sent in Morse code.'); $('call').focus(); return; }
+  const s = job2(), c = new AudioContext(), b = c.createBuffer(1, s.samples.length, s.rate), n = c.createBufferSource(), g = c.createGain(); b.copyToChannel(s.samples, 0); n.buffer = b; g.gain.value = $('vol').value / 100; n.connect(g).connect(c.destination);
+  play = { ctx: c, node: n, gain: g, s, at: 0 }; const me = play; $('play').textContent = 'Stop'; $('play').className = 'stop'; try { if (!$('outrow').hidden && $('outdev').value) await c.setSinkId($('outdev').value === 'default' ? '' : $('outdev').value); } catch { /* keep the usual speakers */ } await c.resume(); if (play !== me) return;
+  me.at = c.currentTime + 0.15; n.start(me.at); n.onended = () => play === me && halt('Done! Sent in ' + clock(s.seconds) + '.');
+  const step = () => { if (play !== me) return; const t = c.currentTime - me.at, k = (t - s.pictureAt) / (s.pictureEnd - s.pictureAt); $('bar').firstChild.style.width = Math.max(0, Math.min(100, t / s.seconds * 100)) + '%'; compose(k < 0 ? 0 : Math.floor(k * tm().h)); const left = clock(Math.max(0, s.seconds - t)); const m = k < 0 ? 'Sending the mode header' : k < 1 ? `Sending ${tm().name}` : 'Sending your callsign'; if (me.m !== m + left) { me.m = m + left; tsay(`${m}. ${left} left.`); } requestAnimationFrame(step); }; step();
+};
+$('vol').oninput = () => { if (play) play.gain.gain.value = $('vol').value / 100; };
+$('save').onclick = () => { if ($('cw').checked && !callOf('call')) { tsay('Type your callsign first, so it can be sent in Morse code.'); $('call').focus(); return; } const s = job2(); download(new Blob([wav(s.samples, s.rate)], { type: 'audio/wav' }), `sstv-${stamp(new Date())}-${tm().name.toLowerCase().replace(' ', '-')}.wav`); if (!play) tsay(`Saved ${clock(s.seconds)} of ${tm().name} audio.`); };
+for (const id of ['t1', 't2', 'ink', 'size', 'zoom']) $(id).oninput = changed;
+$('tmode').onchange = () => { store.set('mode', $('tmode').value); changed(); };
+$('call').oninput = () => store.set('call', callOf('call'));
+let drag = null; const tx = $('tx');
+tx.onpointerdown = (e) => { drag = [e.clientX, e.clientY, px, py]; tx.setPointerCapture(e.pointerId); };
+tx.onpointermove = (e) => { if (!drag) return; const s = tm().w / tx.clientWidth; px = drag[2] + (e.clientX - drag[0]) * s; py = drag[3] + (e.clientY - drag[1]) * s; if (Math.abs(e.clientX - drag[0]) + Math.abs(e.clientY - drag[1]) > 2) changed(); };
+tx.onpointerup = tx.onpointercancel = () => { drag = null; };
+tx.onkeydown = (e) => { const d = { ArrowLeft: [-6, 0], ArrowRight: [6, 0], ArrowUp: [0, -6], ArrowDown: [0, 6] }[e.key]; if (d) { e.preventDefault(); px += d[0]; py += d[1]; changed(); } };
+$('call').value = store.get('call', ''); $('tmode').value = store.get('mode', 's1'); if (!$('tmode').value) $('tmode').value = 's1';
+compose(); tsay('This test card is ready to go, or choose your own picture.'); marks();
+
+// Dropping and pasting: pictures go to Send, sound goes to Receive
+let deep = 0; const has = (e) => [...(e.dataTransfer?.types || [])].includes('Files'), take = (f) => { if (!f) return; /^(audio|video)\//.test(f.type) || /\.(wav|mp3|m4a|ogg|flac|aac|opus)$/i.test(f.name) ? recording(f) : openPicture(f); };
+addEventListener('dragenter', (e) => { if (has(e)) { deep++; document.body.classList.add('over'); } });
+addEventListener('dragleave', (e) => { if (has(e) && --deep <= 0) { deep = 0; document.body.classList.remove('over'); } });
+addEventListener('dragover', (e) => { if (has(e)) e.preventDefault(); });
+addEventListener('drop', (e) => { if (!has(e)) return; e.preventDefault(); deep = 0; document.body.classList.remove('over'); take(e.dataTransfer.files[0]); });
+addEventListener('paste', (e) => { const f = [...(e.clipboardData?.files || [])][0]; if (f) { e.preventDefault(); take(f); } });
+}
+</script>
+</body>
+</html>
