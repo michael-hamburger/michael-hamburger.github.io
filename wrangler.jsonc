@@ -1,0 +1,15 @@
+// Tells Cloudflare how to host this folder. Every file here is served as-is.
+{
+  "name": "michaelhamburger-site",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  },
+  // the site lives on michaelhamburger.dev, not on a workers.dev address
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "michaelhamburger.dev", "custom_domain": true },
+    { "pattern": "www.michaelhamburger.dev", "custom_domain": true }
+  ]
+}

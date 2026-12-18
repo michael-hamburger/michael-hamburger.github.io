@@ -204,20 +204,23 @@ function shelfDraw() {
   $('goth').hidden = !shelf.length;
   $('got').replaceChildren(...shelf.map((p) => { const li = document.createElement('li'), b = document.createElement('button'), i = new Image(); i.src = thumb(p).toDataURL(); i.alt = ''; b.append(i, p.mode.name, document.createElement('br'), p.when.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })); b.setAttribute('aria-pressed', String(p === shown)); b.onclick = () => { shown = p; dirty = true; marks(); shelfDraw(); }; li.append(b); return li; }));
 }
-async function quiet() { job++; if (rx && cur) rx.stop(); tap?.disconnect?.(); src?.disconnect?.(); stream?.getTracks().forEach((t) => t.stop()); src = stream = tap = null; if (ctx) { const c = ctx; ctx = null; await c.close().catch(() => {}); } $('halt').hidden = true; $('inrow').hidden = true; rx = null; marks(); }
+async function quiet(next) { job++; if (rx && cur) rx.stop(); tap?.disconnect?.(); src?.disconnect?.(); stream?.getTracks().forEach((t) => t.stop()); src = stream = tap = null; if (ctx) { const c = ctx; ctx = null; await c.close().catch(() => {}); } $('halt').hidden = true; $('inrow').hidden = true; rx = null; session(next); marks(); }
 const WORKLET = `registerProcessor('tap', class extends AudioWorkletProcessor { constructor() { super(); this.b = new Float32Array(2048); this.n = 0; } process(i) { const c = i[0]; if (c && c.length) for (let k = 0; k < c[0].length; k++) { let s = 0; for (const x of c) s += x[k]; this.b[this.n++] = s / c.length; if (this.n === 2048) { this.port.postMessage(this.b); this.b = new Float32Array(2048); this.n = 0; } } return true; } });`;
 async function live(s, what) {
-  stream = s; ctx = new AudioContext(); await ctx.resume(); src = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); const r = listenWith(ctx.sampleRate), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
+  stream = s; session(); ctx = new AudioContext(); await ctx.resume(); src = ctx.createMediaStreamSource(new MediaStream(s.getAudioTracks())); const r = listenWith(ctx.sampleRate), mute = ctx.createGain(); mute.gain.value = 0; mute.connect(ctx.destination);
   try { const u = URL.createObjectURL(new Blob([WORKLET], { type: 'text/javascript' })); await ctx.audioWorklet.addModule(u); URL.revokeObjectURL(u); tap = new AudioWorkletNode(ctx, 'tap'); tap.port.onmessage = (e) => r === rx && r.feed(e.data); }
   catch { tap = ctx.createScriptProcessor(2048, 1, 1); tap.onaudioprocess = (e) => r === rx && r.feed(e.inputBuffer.getChannelData(0).slice()); } // older browsers
   src.connect(tap); tap.connect(mute); what && (r.what = what); $('halt').hidden = false; marks();
   s.getAudioTracks()[0].onended = () => { if (stream === s) { quiet(); rsay('The sound stopped.'); } };
 }
+// iPhones mute web sound along with the ringer unless the page says it is playing media. Recording needs its own setting.
+const session = (type = stream ? 'play-and-record' : play ? 'playback' : 'auto') => { try { if (navigator.audioSession) navigator.audioSession.type = type; } catch { /* fine */ } };
 const plain = { echoCancellation: false, noiseSuppression: false, autoGainControl: false }; // these would ruin the picture
 async function mic(id) {
   oops(''); if (!navigator.mediaDevices?.getUserMedia) return oops("This browser won't share a microphone with this page.");
-  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { ...plain, ...(id ? { deviceId: { exact: id } } : {}) } }); await quiet(); await live(s, 'mic'); await devices(s.getAudioTracks()[0].getSettings().deviceId); }
-  catch (e) { rsay(e.name === 'NotAllowedError' ? "The microphone was blocked. Allow it in your browser's address bar, then try again." : "Couldn't open that microphone. Is it plugged in, or in use by another program?", true); }
+  session('play-and-record');
+  try { const s = await navigator.mediaDevices.getUserMedia({ audio: { ...plain, ...(id ? { deviceId: { exact: id } } : {}) } }); await quiet('play-and-record'); await live(s, 'mic'); await devices(s.getAudioTracks()[0].getSettings().deviceId); }
+  catch (e) { session(); rsay(e.name === 'NotAllowedError' ? "The microphone was blocked. Allow it in your browser's address bar, then try again." : "Couldn't open that microphone. Is it plugged in, or in use by another program?", true); }
 }
 async function devices(used) {
   const d = await navigator.mediaDevices.enumerateDevices(), ins = d.filter((x) => x.kind === 'audioinput' && x.label), outs = d.filter((x) => x.kind === 'audiooutput' && x.label);
@@ -304,10 +307,11 @@ document.querySelectorAll('[data-fill]').forEach((b) => { b.onclick = () => {
   [$('t1').value, $('t2').value] = { cq: ['CQ SSTV', me], re: [`${you} DE ${me}`, 'UR 595'], 73: ['73!', you ? `${you} DE ${me}` : me], '': ['', ''] }[k]; changed();
 }; });
 const job2 = () => { compose(); const id = callOf('call'); return encode(txc.getImageData(0, 0, tm().w, tm().h).data, tm().id, { rate: 48000, vox: $('vox').checked, id: $('cw').checked && id ? 'DE ' + id : '' }); };
-function halt(said) { if (!play) return; const p = play; play = null; p.node.onended = null; try { p.node.stop(); } catch { /* already over */ } p.ctx.close(); $('play').textContent = 'Play it'; $('play').className = 'big'; $('bar').firstChild.style.width = '0'; compose(); if (said) tsay(said); }
+function halt(said) { if (!play) return; const p = play; play = null; p.node.onended = null; try { p.node.stop(); } catch { /* already over */ } p.ctx.close(); session(); $('play').textContent = 'Play it'; $('play').className = 'big'; $('bar').firstChild.style.width = '0'; compose(); if (said) tsay(said); }
 function changed() { halt('Stopped, because the picture changed.'); compose(); }
 $('play').onclick = async () => {
   if (play) return halt('Stopped.'); if ($('cw').checked && !callOf('call')) { tsay('Type your callsign first, so it can be sent in Morse code.'); $('call').focus(); return; }
+  session(stream ? 'play-and-record' : 'playback');
   const s = job2(), c = new AudioContext(), b = c.createBuffer(1, s.samples.length, s.rate), n = c.createBufferSource(), g = c.createGain(); b.copyToChannel(s.samples, 0); n.buffer = b; g.gain.value = $('vol').value / 100; n.connect(g).connect(c.destination);
   play = { ctx: c, node: n, gain: g, s, at: 0 }; const me = play; $('play').textContent = 'Stop'; $('play').className = 'stop'; try { if (!$('outrow').hidden && $('outdev').value) await c.setSinkId($('outdev').value === 'default' ? '' : $('outdev').value); } catch { /* keep the usual speakers */ } await c.resume(); if (play !== me) return;
   me.at = c.currentTime + 0.15; n.start(me.at); n.onended = () => play === me && halt('Done! Sent in ' + clock(s.seconds) + '.');
